@@ -70,6 +70,7 @@ libloading = { version = "0.8", optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 aya = "0.14"
+libc = "0.2"
 nvml-wrapper = "0.13"
 
 [dev-dependencies]

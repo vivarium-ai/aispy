@@ -90,4 +90,8 @@ impl EntityResolver for TestEntityResolver {
     fn thread(&mut self, tid: u32) -> aispy::Result<u64> {
         Ok(u64::from(tid))
     }
+
+    fn gpu(&mut self, device: u32) -> aispy::Result<u64> {
+        Ok(u64::from(device))
+    }
 }

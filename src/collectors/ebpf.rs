@@ -33,8 +33,12 @@ pub struct EbpfCollector {
 }
 
 impl EbpfCollector {
-    /// Load the AiSpy eBPF object, attach its scheduler tracepoints, and open
+    /// Load the `AiSpy` eBPF object, attach its scheduler tracepoints, and open
     /// the shared EVENTS ring buffer.
+    ///
+    /// # Errors
+    /// Returns an error if kernel BTF, the eBPF object, a program attachment,
+    /// or the event ring buffer cannot be initialized.
     pub fn load(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
 
@@ -64,8 +68,12 @@ impl EbpfCollector {
     /// Drain all records currently available from the eBPF ring buffer.
     ///
     /// Each wire record is copied out of Aya's ring-buffer storage before it
-    /// is normalized. The callback receives AiSpy's semantic Event type, not
+    /// is normalized. The callback receives `AiSpy`'s semantic `Event` type, not
     /// the eBPF wire representation.
+    ///
+    /// # Errors
+    /// Returns an error if a wire record cannot be decoded or its entities
+    /// cannot be resolved.
     pub fn drain(
         &mut self,
         entities: &mut impl EntityResolver,
@@ -140,7 +148,7 @@ fn decode_wire_event(bytes: &[u8]) -> Result<WireEvent> {
 fn normalize(wire: WireEvent, entities: &mut impl EntityResolver) -> Result<Event> {
     let kind = wire
         .kind()
-        .with_context(|| format!("unknown eBPF wire event kind {}", wire.kind_raw(),))?;
+        .with_context(|| format!("unknown eBPF wire event kind {}", wire.kind_raw()))?;
 
     match kind {
         WireEventKind::SchedSwitch => {
@@ -205,9 +213,9 @@ fn normalize_sched_wakeup(
     entities: &mut impl EntityResolver,
 ) -> Result<Event> {
     let cpu_entity_id = entities.cpu(wire.cpu)?;
-    let wakee_thread_entity_id = entities.thread(payload.wakee_tid)?;
+    let awakened_thread_entity_id = entities.thread(payload.wakee_tid)?;
 
-    let waker_thread_entity_id = if payload.waker_tid == 0 {
+    let initiator_thread_entity_id = if payload.waker_tid == 0 {
         None
     } else {
         Some(entities.thread(payload.waker_tid)?)
@@ -221,8 +229,8 @@ fn normalize_sched_wakeup(
         kind: EventKind::SchedulerWakeup,
 
         entity_id: Some(cpu_entity_id),
-        thread_entity_id: Some(wakee_thread_entity_id),
-        related_entity_id: waker_thread_entity_id,
+        thread_entity_id: Some(awakened_thread_entity_id),
+        related_entity_id: initiator_thread_entity_id,
 
         value_i64: if payload.target_cpu == u32::MAX {
             None

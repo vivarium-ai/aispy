@@ -36,6 +36,7 @@ pub struct DeviceSiteId {
 }
 
 impl DeviceSiteId {
+    #[must_use]
     pub const fn from_parts(hi: u64, lo: u64) -> Self {
         Self { hi, lo }
     }

@@ -28,6 +28,7 @@ pub enum EventSource {
     Ebpf,
     Semantic,
     Cupti,
+    Nvml,
     Device,
 }
 
@@ -41,12 +42,18 @@ pub enum EventKind {
     ObservationBegin,
     ObservationEnd,
 
+    GpuUtilization,
+    GpuMemoryUtilization,
+    GpuMemoryUsed,
+    GpuPowerUsage,
+
     DeviceMarker,
     DeviceRangeBegin,
     DeviceRangeEnd,
 }
 
 impl ClockDomain {
+    #[must_use]
     pub const fn as_str(&self) -> &'static str {
         match self {
             Self::HostMonotonic => "host.monotonic",
@@ -56,17 +63,20 @@ impl ClockDomain {
 }
 
 impl EventSource {
+    #[must_use]
     pub const fn as_str(&self) -> &'static str {
         match self {
             Self::Ebpf => "ebpf",
             Self::Semantic => "semantic",
             Self::Cupti => "cupti",
+            Self::Nvml => "nvml",
             Self::Device => "device",
         }
     }
 }
 
 impl EventKind {
+    #[must_use]
     pub const fn as_str(&self) -> &'static str {
         match self {
             Self::SchedulerMigrate => "scheduler.migrate",
@@ -77,6 +87,10 @@ impl EventKind {
             Self::DeviceMarker => "device.marker",
             Self::DeviceRangeBegin => "device.range.begin",
             Self::DeviceRangeEnd => "device.range.end",
+            Self::GpuUtilization => "gpu.utilization",
+            Self::GpuMemoryUtilization => "gpu.memory.utilization",
+            Self::GpuMemoryUsed => "gpu.memory.used",
+            Self::GpuPowerUsage => "gpu.power.usage",
         }
     }
 }

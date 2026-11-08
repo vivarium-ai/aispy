@@ -19,6 +19,10 @@ pub struct EventWriter {
 }
 
 impl EventWriter {
+    /// Create a Parquet event writer.
+    ///
+    /// # Errors
+    /// Returns an error if the output file or Parquet writer cannot be created.
     pub fn create(path: impl AsRef<Path>, run_id: Uuid) -> Result<Self> {
         let schema = events_schema();
 
@@ -36,6 +40,10 @@ impl EventWriter {
         })
     }
 
+    /// Append events to the Parquet file.
+    ///
+    /// # Errors
+    /// Returns an error if the record batch cannot be built or written.
     pub fn write(&mut self, events: &[Event]) -> Result<()> {
         if events.is_empty() {
             return Ok(());
@@ -52,6 +60,10 @@ impl EventWriter {
         Ok(())
     }
 
+    /// Flush and finalize the Parquet file.
+    ///
+    /// # Errors
+    /// Returns an error if the Parquet writer cannot be closed.
     pub fn close(self) -> Result<()> {
         self.writer
             .close()
