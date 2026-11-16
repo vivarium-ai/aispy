@@ -1,25 +1,62 @@
 #!/bin/sh
 set -eu
 
-sudo apt update
-sudo apt upgrade -y
+SUDO=${SUDO:-}
 
-sudo apt install -y \
-  make \
+SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+ENV_FILE="$HOME/.config/aispy/env.sh"
+
+# Ubuntu development dependencies
+$SUDO apt-get update
+$SUDO apt-get install -y --no-install-recommends \
+  ca-certificates \
   curl \
+  git \
+  make \
   build-essential \
   clang \
   llvm \
   libclang-dev \
-  bpftool \
-  podman
+  libelf-dev \
+  zlib1g-dev \
+  pkg-config \
+  linux-tools-common \
+  podman \
+  ripgrep
 
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+# Install the version-controlled environment configuration.
+install -Dm644 "$SCRIPT_DIR/env.sh" "$ENV_FILE"
 
+# shellcheck source=/dev/null
+. "$ENV_FILE"
+
+# Rust toolchain
+if ! command -v rustup >/dev/null 2>&1; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+    sh -s -- -y --no-modify-path
+fi
+
+rustup toolchain install nightly
 rustup component add rust-src --toolchain nightly
 
-cargo install bindgen-cli
-cargo install --git https://github.com/aya-rs/aya -- aya-tool
+# Rust development utilities
+if ! command -v aya-tool >/dev/null 2>&1; then
+  cargo install --git https://github.com/aya-rs/aya -- aya-tool
+fi
 
-curl https://install.duckdb.org | bash
-echo PATH="$HOME/.duckdb/cli/latest":"$PATH" >> ~/.bashrc
+# DuckDB CLI
+if ! command -v duckdb >/dev/null 2>&1; then
+  curl -fsSL https://install.duckdb.org | sh
+fi
+
+# Register it once for future interactive Bash sessions.
+REGISTRATION=". \"$HOME/.config/aispy/env.sh\""
+
+touch "$HOME/.bashrc"
+
+if ! grep -Fqx "$REGISTRATION" "$HOME/.bashrc"; then
+  printf '\n%s\n' "$REGISTRATION" >> "$HOME/.bashrc"
+fi
+
+printf '\nDevelopment environment configured.\n'
+printf 'Run: . "%s"\n' "$ENV_FILE"
