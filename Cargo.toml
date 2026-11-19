@@ -11,7 +11,7 @@ publish = false
 [workspace]
 resolver = "3"
 members = [
-    "crates/aispy-ebpf-common",
+    "crates/aispy-ebpf-common", "crates/aispy-iket",
     "crates/aispy-macros",
     "crates/aispy-observe",
 ]
@@ -50,8 +50,6 @@ aispy-ebpf-common = { path = "crates/aispy-ebpf-common", version = "0.1.0" }
 aispy-macros = { path = "crates/aispy-macros", version = "0.1.0" }
 
 # Core library.
-bytemuck = { version = "1", features = ["derive"] }
-serde = { version = "1", features = ["derive"] }
 thiserror = "2"
 uuid = { version = "1", features = ["serde", "v7"] }
 

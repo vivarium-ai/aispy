@@ -1,0 +1,8 @@
+[package]
+name = "aispy-iket"
+version = "0.1.0"
+edition = "2024"
+description = "IKET instrumentation backend for AiSpy"
+license = "MIT"
+
+[dependencies]
