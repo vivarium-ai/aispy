@@ -1,0 +1,16 @@
+# Host-only observation scenario.
+# Requires eBPF but does not require NVIDIA hardware.
+
+[logging]
+level = "warn,aispy=debug"
+
+[collection]
+poll_interval_ms = 10
+
+[ebpf]
+enabled = true
+required = true
+object = "../../../ebpf/target/bpfel-unknown-none/release/aispy-ebpf"
+
+[nvml]
+enabled = false

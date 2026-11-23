@@ -1,0 +1,12 @@
+# Negative test: a required collector cannot be initialized.
+
+[logging]
+level = "warn,aispy=debug"
+
+[ebpf]
+enabled = true
+required = true
+object = "nonexistent/aispy-ebpf"
+
+[nvml]
+enabled = false

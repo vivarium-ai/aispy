@@ -1,4 +1,6 @@
 mod cli;
+mod config;
+mod logging;
 
 use std::{
     collections::HashMap,
@@ -21,23 +23,34 @@ use aispy::{
 };
 use cli::{Cli, Command};
 
-const EBPF_OBJECT: &str = "bpf/target/bpfel-unknown-none/release/aispy-bpf";
+use config::{Config, EbpfConfig, NvmlConfig};
+use tracing::{debug, error, info, warn};
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
 
-    match cli.command {
-        Command::Run {
-            config,
-            output,
-            command,
-        } => run(config, output, command),
+    let (config, source) = Config::load(cli.config.as_deref())?;
 
-        Command::Collect {
-            pid,
-            config,
-            output,
-        } => collect(pid, config, output),
+    logging::init(&config.logging, cli.log_level.as_deref())?;
+
+    match source {
+        Some(path) => {
+            debug!(
+                path = %path.display(),
+                "configuration loaded"
+            );
+        }
+
+        None => {
+            debug!("using default configuration");
+        }
+    }
+
+    debug!(?config, "effective runtime configuration");
+
+    match cli.command {
+        Command::Run { output, command } => run(&config, output, &command),
+        Command::Collect { pid, output } => collect(pid, &config, output),
 
         Command::Verify { run } => verify(run),
 
@@ -45,107 +58,226 @@ fn main() -> Result<()> {
     }
 }
 
-const NVML_SAMPLE_INTERVAL: Duration = Duration::from_millis(100);
-const COLLECTOR_POLL_INTERVAL: Duration = Duration::from_millis(10);
+#[derive(Debug, Default)]
+struct CaptureCounts {
+    ebpf: usize,
+    nvml: usize,
+}
 
-fn run(_config: Option<PathBuf>, output: Option<PathBuf>, command: Vec<OsString>) -> Result<()> {
+fn run(config: &Config, output: Option<PathBuf>, command: &[OsString]) -> Result<()> {
+    let mut ebpf = load_ebpf(&config.ebpf)?;
+    let mut nvml = load_nvml(&config.nvml)?;
+
     let (run_id, run_dir) = create_run(output)?;
-    let mut writer = EventWriter::create(run_dir.join("events.parquet"), run_id)?;
+    let event_path = run_dir.join("events.parquet");
 
-    let mut ebpf = load_ebpf();
-    let mut nvml = match NvmlCollector::new() {
-        Ok(collector) => Some(collector),
-        Err(error) => {
-            eprintln!("warning: NVML collection unavailable: {error:#}");
-            None
-        }
-    };
-    let mut entities = RunEntities::default();
-    let mut events = Vec::<Event>::new();
-    let mut nvml_schedule = SampleSchedule::new(Instant::now(), NVML_SAMPLE_INTERVAL);
+    info!(
+        %run_id,
+        path = %run_dir.display(),
+        "run initialized"
+    );
 
-    let mut child = match spawn_workload(&command) {
+    let mut writer = EventWriter::create(&event_path, run_id)?;
+
+    debug!(
+        path = %event_path.display(),
+        "event writer initialized"
+    );
+
+    let mut child = match spawn_workload(command) {
         Ok(child) => child,
         Err(error) => {
-            writer.close()?;
+            if let Err(close_error) = writer.close() {
+                warn!(
+                    error = %format_args!("{close_error:#}"),
+                    "failed to close event writer"
+                );
+            }
             return Err(error);
         }
     };
 
-    // The child must always be reaped and the writer closed, including when
-    // a collector or writer fails. Keep the workload alive only while capturing.
-    let capture_result = (|| -> Result<std::process::ExitStatus> {
-        let status = loop {
-            events.clear();
+    let pid = child.id();
+    let started = Instant::now();
 
-            if let Some(collector) = &mut ebpf {
-                collector.drain(&mut entities, &mut |event| events.push(event))?;
-            }
+    info!(
+        pid,
+        program = ?command.first(),
+        "workload started"
+    );
 
-            if let Some(collector) = &nvml {
-                let now = Instant::now();
-                if nvml_schedule.due(now) {
-                    let mut sampled = Vec::new();
-                    match collector.sample(&mut entities, &mut |event| sampled.push(event)) {
-                        Ok(_) => events.extend(sampled),
-                        Err(error) => {
-                            eprintln!(
-                                "warning: disabling NVML collection after sampling failure: {error:#}"
-                            );
-                            nvml = None;
-                        }
-                    }
-                    nvml_schedule.advance(now);
-                }
-            }
+    debug!(
+        poll_interval_ms = config.collection.poll_interval_ms,
+        "collection started"
+    );
 
-            writer.write(&events)?;
+    let capture_result = capture(config, &mut child, &mut writer, &mut ebpf, &mut nvml);
 
-            if let Some(status) = child.try_wait().context("failed waiting for workload")? {
-                break status;
-            }
+    if let Err(error) = &capture_result {
+        error!(
+            pid,
+            error = %format_args!("{error:#}"),
+            "collection failed"
+        );
 
-            thread::sleep(COLLECTOR_POLL_INTERVAL);
-        };
-
-        // Final observation: NVML failures remain non-fatal, and any buffered
-        // scheduler events still get written.
-        events.clear();
-        if let Some(collector) = &mut ebpf {
-            collector.drain(&mut entities, &mut |event| events.push(event))?;
+        if let Err(error) = child.kill()
+            && error.kind() != std::io::ErrorKind::InvalidInput
+        {
+            warn!(
+                pid,
+                %error,
+                "failed to terminate workload"
+            );
         }
-        if let Some(collector) = &nvml {
-            let mut sampled = Vec::new();
-            match collector.sample(&mut entities, &mut |event| sampled.push(event)) {
-                Ok(_) => events.extend(sampled),
-                Err(error) => eprintln!("warning: final NVML sample failed: {error:#}"),
-            }
-        }
-        writer.write(&events)?;
-        Ok(status)
-    })();
 
-    // On an infrastructure failure, terminate and reap the child rather than
-    // leaving it running without observation. A completed child needs no action.
-    if capture_result.is_err() {
-        if let Err(error) = child.kill() {
-            if error.kind() != std::io::ErrorKind::InvalidInput {
-                eprintln!("warning: failed to terminate workload: {error}");
-            }
-        }
         if let Err(error) = child.wait() {
-            eprintln!("warning: failed to reap workload: {error}");
+            warn!(pid, %error, "failed to reap workload");
         }
     }
 
     let close_result = writer.close();
-    let status = capture_result?;
-    close_result.context("failed to close event writer")?;
+
+    let (status, counts) = match capture_result {
+        Ok(result) => {
+            close_result.context("failed to close event writer")?;
+            result
+        }
+
+        Err(error) => {
+            if let Err(close_error) = close_result {
+                warn!(
+                    error = %format_args!("{close_error:#}"),
+                    "failed to close event writer"
+                );
+            }
+
+            return Err(error);
+        }
+    };
+
+    info!(
+        %run_id,
+        path = %event_path.display(),
+        ebpf_events = counts.ebpf,
+        nvml_events = counts.nvml,
+        total_events = counts.ebpf + counts.nvml,
+        "event writer finalized"
+    );
 
     if !status.success() {
         anyhow::bail!("workload exited with {status}");
     }
+
+    info!(
+        %run_id,
+        elapsed_ms = started.elapsed().as_millis(),
+        "run completed"
+    );
+
     Ok(())
+}
+
+fn sample_nvml(
+    collector: &mut Option<NvmlCollector>,
+    config: &NvmlConfig,
+    entities: &mut RunEntities,
+    events: &mut Vec<Event>,
+) -> Result<usize> {
+    let Some(nvml) = collector.as_ref() else {
+        return Ok(0);
+    };
+
+    let mut sampled = Vec::new();
+
+    match nvml.sample(entities, &mut |event| sampled.push(event)) {
+        Ok(_) => {
+            let count = sampled.len();
+            events.extend(sampled);
+            Ok(count)
+        }
+
+        Err(error) if config.required => Err(error).context("required NVML sampling failed"),
+
+        Err(error) => {
+            warn!(
+                collector = "nvml",
+                error = %format_args!("{error:#}"),
+                "disabling collector after sampling failure"
+            );
+
+            *collector = None;
+
+            Ok(0)
+        }
+    }
+}
+
+fn capture(
+    config: &Config,
+    child: &mut std::process::Child,
+    writer: &mut EventWriter,
+    ebpf: &mut Option<EbpfCollector>,
+    nvml: &mut Option<NvmlCollector>,
+) -> Result<(std::process::ExitStatus, CaptureCounts)> {
+    let poll_interval = Duration::from_millis(config.collection.poll_interval_ms);
+
+    let sample_interval = Duration::from_millis(config.nvml.sample_interval_ms);
+
+    let mut entities = RunEntities::default();
+    let mut events = Vec::<Event>::new();
+    let mut counts = CaptureCounts::default();
+
+    let mut nvml_schedule = SampleSchedule::new(Instant::now(), sample_interval);
+
+    let status = loop {
+        events.clear();
+
+        if let Some(collector) = ebpf.as_mut() {
+            counts.ebpf += collector
+                .drain(&mut entities, &mut |event| {
+                    events.push(event);
+                })
+                .context("failed to drain eBPF events")?;
+        }
+
+        let now = Instant::now();
+
+        if nvml.is_some() && nvml_schedule.due(now) {
+            counts.nvml += sample_nvml(nvml, &config.nvml, &mut entities, &mut events)?;
+
+            nvml_schedule.advance(now);
+        }
+
+        writer.write(&events)?;
+
+        if let Some(status) = child.try_wait().context("failed waiting for workload")? {
+            break status;
+        }
+
+        thread::sleep(poll_interval);
+    };
+
+    info!(
+        pid = child.id(),
+        %status,
+        "workload exited"
+    );
+
+    events.clear();
+
+    if let Some(collector) = ebpf.as_mut() {
+        counts.ebpf += collector
+            .drain(&mut entities, &mut |event| {
+                events.push(event);
+            })
+            .context("failed to drain final eBPF events")?;
+    }
+
+    counts.nvml += sample_nvml(nvml, &config.nvml, &mut entities, &mut events)?;
+
+    writer.write(&events)?;
+
+    Ok((status, counts))
 }
 
 /// Fixed-period scheduler that skips missed slots rather than drifting by the
@@ -203,14 +335,8 @@ mod sampling_tests {
     }
 }
 
-fn collect(_pid: u32, _config: Option<PathBuf>, output: Option<PathBuf>) -> Result<()> {
-    let (run_id, run_dir) = create_run(output)?;
-
-    let writer = EventWriter::create(run_dir.join("events.parquet"), run_id)?;
-
-    writer.close()?;
-
-    Ok(())
+fn collect(_pid: u32, _config: &Config, _output: Option<PathBuf>) -> Result<()> {
+    anyhow::bail!("collect is not yet implemented")
 }
 
 fn spawn_workload(command: &[OsString]) -> Result<std::process::Child> {
@@ -221,22 +347,74 @@ fn spawn_workload(command: &[OsString]) -> Result<std::process::Child> {
     std::process::Command::new(program)
         .args(args)
         .spawn()
-        .with_context(|| format!("failed to start workload {program:?}"))
+        .with_context(|| format!("failed to start workload {}", program.display()))
 }
 
-fn load_ebpf() -> Option<EbpfCollector> {
-    let path = Path::new(EBPF_OBJECT);
-
-    if !path.exists() {
-        return None;
+fn load_ebpf(config: &EbpfConfig) -> Result<Option<EbpfCollector>> {
+    if !config.enabled {
+        debug!(collector = "ebpf", "collector disabled");
+        return Ok(None);
     }
 
-    match EbpfCollector::load(path) {
-        Ok(collector) => Some(collector),
+    let result = (|| {
+        let path = config
+            .object
+            .as_deref()
+            .context("eBPF object path is not configured")?;
+
+        debug!(
+            collector = "ebpf",
+            path = %path.display(),
+            "loading eBPF object"
+        );
+
+        EbpfCollector::load(path)
+    })();
+
+    match result {
+        Ok(collector) => {
+            info!(collector = "ebpf", "collector initialized");
+            Ok(Some(collector))
+        }
+
+        Err(error) if config.required => Err(error).context("required eBPF collector unavailable"),
 
         Err(error) => {
-            eprintln!("warning: eBPF collection unavailable: {error}");
-            None
+            warn!(
+                collector = "ebpf",
+                error = %format_args!("{error:#}"),
+                "optional collector unavailable"
+            );
+            Ok(None)
+        }
+    }
+}
+
+fn load_nvml(config: &NvmlConfig) -> Result<Option<NvmlCollector>> {
+    if !config.enabled {
+        debug!(collector = "nvml", "collector disabled");
+        return Ok(None);
+    }
+
+    match NvmlCollector::new() {
+        Ok(collector) => {
+            info!(
+                collector = "nvml",
+                sample_interval_ms = config.sample_interval_ms,
+                "collector initialized"
+            );
+            Ok(Some(collector))
+        }
+
+        Err(error) if config.required => Err(error).context("required NVML collector unavailable"),
+
+        Err(error) => {
+            warn!(
+                collector = "nvml",
+                error = %format_args!("{error:#}"),
+                "optional collector unavailable"
+            );
+            Ok(None)
         }
     }
 }
@@ -253,11 +431,11 @@ fn create_run(output: Option<PathBuf>) -> Result<(Uuid, PathBuf)> {
 }
 
 fn verify(_run: PathBuf) -> Result<()> {
-    Ok(())
+    anyhow::bail!("verify is not yet implemented")
 }
 
 fn analyze(_run: PathBuf) -> Result<()> {
-    Ok(())
+    anyhow::bail!("analyze is not yet implemented")
 }
 
 #[derive(Default)]
