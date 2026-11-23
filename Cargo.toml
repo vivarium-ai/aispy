@@ -13,7 +13,7 @@ resolver = "3"
 members = [
     "crates/aispy-ebpf-common", "crates/aispy-iket",
     "crates/aispy-macros",
-    "crates/aispy-observe",
+    "crates/aispy-observe", "crates/aispy-test",
 ]
 exclude = [
     "ebpf",

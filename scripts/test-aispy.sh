@@ -10,8 +10,14 @@ mkdir -p "$output"
 output="$(cd "$output" && pwd)"
 rm -f "$output/events.parquet"
 
-./target/debug/aispy run --output "$output" -- \
-  ./target/debug/test-aispy
+./target/debug/aispy run \
+    --output target/aispy-test-run \
+    -- ./target/debug/aispy-test \
+        --threads 4 \
+        --iterations 100000 \
+        --contention 10000 \
+        --sleep-count 10 \
+        --sleep-ms 50
 
 test -s "$output/events.parquet" || {
   echo 'FAIL: events.parquet missing or empty' >&2
