@@ -28,6 +28,10 @@ name = "aispy"
 path = "src/bin/aispy/main.rs"
 required-features = ["cli"]
 
+[[bin]]
+name = "test-aispy"
+path = "tests/fixtures/test-aispy.rs"
+
 [features]
 default = []
 
@@ -38,6 +42,9 @@ cli = [
     "dep:duckdb",
     "dep:serde_json",
     "dep:toml",
+    "dep:etcetera",
+    "dep:tracing",
+    "dep:tracing-subscriber",
 ]
 
 # In-process CUDA/CUPTI integration used by instrumented workloads.
@@ -48,6 +55,13 @@ cuda = [
 [dependencies]
 aispy-ebpf-common = { path = "crates/aispy-ebpf-common", version = "0.1.0" }
 aispy-macros = { path = "crates/aispy-macros", version = "0.1.0" }
+etcetera = { version = "0.11", optional = true }
+tracing = { version = "0.1", optional = true }
+tracing-subscriber = {
+    version = "0.3",
+    features = ["env-filter", "fmt"],
+    optional = true
+}
 
 # Core library.
 thiserror = "2"
