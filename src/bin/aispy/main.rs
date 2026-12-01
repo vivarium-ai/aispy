@@ -1,6 +1,7 @@
 mod cli;
 mod config;
 mod logging;
+mod verify;
 
 use std::{
     collections::HashMap,
@@ -51,9 +52,7 @@ fn main() -> Result<()> {
     match cli.command {
         Command::Run { output, command } => run(&config, output, &command),
         Command::Collect { pid, output } => collect(pid, &config, output),
-
-        Command::Verify { run } => verify(run),
-
+        Command::Verify { run } => verify(&run),
         Command::Analyze { run } => analyze(run),
     }
 }
@@ -430,8 +429,17 @@ fn create_run(output: Option<PathBuf>) -> Result<(Uuid, PathBuf)> {
     Ok((run_id, run_dir))
 }
 
-fn verify(_run: PathBuf) -> Result<()> {
-    anyhow::bail!("verify is not yet implemented")
+fn verify(run: &Path) -> Result<()> {
+    let result = verify::verify(run)?;
+
+    let report = serde_json::json!({
+        "run_id": result.run_id,
+        "events": result.events,
+    });
+
+    println!("{}", serde_json::to_string_pretty(&report)?);
+
+    Ok(())
 }
 
 fn analyze(_run: PathBuf) -> Result<()> {

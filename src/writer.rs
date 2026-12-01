@@ -124,7 +124,8 @@ impl EventWriter {
     }
 }
 
-fn events_schema() -> SchemaRef {
+#[must_use]
+pub fn events_schema() -> SchemaRef {
     Arc::new(Schema::new(vec![
         Field::new("run_id", DataType::FixedSizeBinary(16), false),
         Field::new("event_id", DataType::UInt64, false),
