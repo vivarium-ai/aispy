@@ -35,10 +35,18 @@ struct Options {
 #[derive(Debug, Serialize)]
 struct Results {
     options: Options,
+    process_id: u32,
+    worker_tids: Vec<u32>,
     workers_completed: usize,
     compute_calls: usize,
     contention_count: u64,
     sleep_calls: u64,
+    checksum: u64,
+}
+
+/// Results returned by an individual worker.
+struct WorkerResult {
+    tid: u32,
     checksum: u64,
 }
 
@@ -63,7 +71,13 @@ fn sleep_and_wake(duration: Duration) {
     thread::sleep(duration);
 }
 
-fn worker(options: Options, barrier: &Barrier, counter: &Mutex<u64>) -> u64 {
+fn worker(options: Options, barrier: &Barrier, counter: &Mutex<u64>) -> WorkerResult {
+    // SAFETY: gettid takes no arguments and has no memory
+    // safety preconditions.
+    let tid = unsafe { libc::gettid() };
+
+    let tid = u32::try_from(tid).expect("invalid Linux thread ID");
+
     barrier.wait();
 
     let checksum = compute(options.iterations);
@@ -74,7 +88,7 @@ fn worker(options: Options, barrier: &Barrier, counter: &Mutex<u64>) -> u64 {
         sleep_and_wake(Duration::from_millis(options.sleep_ms));
     }
 
-    checksum
+    WorkerResult { tid, checksum }
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -107,13 +121,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .collect();
 
     let mut checksum = 0_u64;
-    let mut workers_completed = 0;
+    let mut worker_tids = Vec::with_capacity(options.threads);
 
     for handle in handles {
-        checksum = checksum.wrapping_add(handle.join().expect("worker panicked"));
+        let result = handle.join().expect("worker panicked");
 
-        workers_completed += 1;
+        checksum = checksum.wrapping_add(result.checksum);
+        worker_tids.push(result.tid);
     }
+
+    let workers_completed = worker_tids.len();
+
+    worker_tids.sort_unstable();
+
+    assert!(
+        worker_tids.windows(2).all(|pair| pair[0] != pair[1]),
+        "duplicate worker thread IDs"
+    );
 
     let contention_count = *counter.lock().expect("counter mutex poisoned");
 
@@ -121,6 +145,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let results = Results {
         options,
+        process_id: std::process::id(),
+        worker_tids,
         workers_completed,
         compute_calls: workers_completed,
         contention_count,

@@ -3,6 +3,16 @@ use core::mem::{align_of, offset_of, size_of};
 use crate::*;
 
 #[test]
+fn emission_counter_indices_are_contiguous() {
+    use crate::{EMISSION_ATTEMPTED, EMISSION_COUNTER_COUNT, EMISSION_DROPPED, EMISSION_SUBMITTED};
+
+    let indices = [EMISSION_ATTEMPTED, EMISSION_SUBMITTED, EMISSION_DROPPED];
+
+    assert_eq!(EMISSION_COUNTER_COUNT, 3);
+    assert_eq!(indices, [0, 1, 2]);
+}
+
+#[test]
 fn event_kind_has_expected_representation() {
     assert_eq!(size_of::<EventKind>(), 2);
     assert_eq!(align_of::<EventKind>(), 2);

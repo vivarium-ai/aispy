@@ -1,12 +1,13 @@
 use std::{mem::size_of, path::Path, ptr};
 
 use aispy_ebpf_common::{
+    EMISSION_ATTEMPTED, EMISSION_COUNTER_COUNT, EMISSION_DROPPED, EMISSION_SUBMITTED,
     EventKind as WireEventKind, SchedMigrate, SchedSwitch, SchedWakeup, WireEvent,
 };
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use aya::{
     Btf, Ebpf,
-    maps::{MapData, RingBuf},
+    maps::{MapData, PerCpuArray, RingBuf},
     programs::BtfTracePoint,
 };
 
@@ -17,6 +18,8 @@ use crate::{
 
 const EVENTS_MAP: &str = "EVENTS";
 
+const EMISSION_COUNTERS_MAP: &str = "EMISSION_COUNTERS";
+
 const SCHEDULER_PROGRAMS: &[&str] = &[
     "sched_wakeup",
     "sched_wakeup_new",
@@ -24,21 +27,40 @@ const SCHEDULER_PROGRAMS: &[&str] = &[
     "sched_migrate_task",
 ];
 
+/// Aggregate kernel-side event emission counters.
+///
+/// A snapshot taken while the eBPF programs are active
+/// is not necessarily internally consistent.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct EmissionCounts {
+    /// Number of attempted event emissions.
+    pub attempted: u64,
+
+    /// Number of successfully submitted ring-buffer records.
+    pub submitted: u64,
+
+    /// Number of failed ring-buffer reservations.
+    pub dropped: u64,
+}
+
 pub struct EbpfCollector {
-    // The loaded eBPF object owns the programs and attached links. It must
-    // therefore remain alive for as long as the collector is active.
-    _ebpf: Ebpf,
+    // Owns the loaded programs and attached links until
+    // producer shutdown. The maps have independent ownership.
+    ebpf: Option<Ebpf>,
 
     events: RingBuf<MapData>,
+
+    emission_counters: PerCpuArray<MapData, u64>,
 }
 
 impl EbpfCollector {
-    /// Load the `AiSpy` eBPF object, attach its scheduler tracepoints, and open
-    /// the shared EVENTS ring buffer.
+    /// Load the `aispy` eBPF object, open its maps, and attach
+    /// its scheduler tracepoints.
     ///
     /// # Errors
-    /// Returns an error if kernel BTF, the eBPF object, a program attachment,
-    /// or the event ring buffer cannot be initialized.
+    ///
+    /// Returns an error if kernel BTF, the eBPF object,
+    /// its maps, or a program attachment cannot be initialized.
     pub fn load(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
 
@@ -48,10 +70,6 @@ impl EbpfCollector {
         let mut ebpf = Ebpf::load_file(path)
             .with_context(|| format!("failed to load eBPF object {}", path.display()))?;
 
-        for name in SCHEDULER_PROGRAMS {
-            attach_btf_tracepoint(&mut ebpf, &btf, name)?;
-        }
-
         let map = ebpf
             .take_map(EVENTS_MAP)
             .with_context(|| format!("eBPF object does not contain {EVENTS_MAP:?} ring buffer"))?;
@@ -59,16 +77,77 @@ impl EbpfCollector {
         let events = RingBuf::try_from(map)
             .with_context(|| format!("{EVENTS_MAP:?} is not a valid BPF ring buffer"))?;
 
+        let map = ebpf.take_map(EMISSION_COUNTERS_MAP).with_context(|| {
+            format!("eBPF object does not contain {EMISSION_COUNTERS_MAP:?} map")
+        })?;
+
+        let emission_counters = PerCpuArray::<_, u64>::try_from(map).with_context(|| {
+            format!("{EMISSION_COUNTERS_MAP:?} is not a valid per-CPU counter array")
+        })?;
+
+        ensure!(
+            emission_counters.len() == EMISSION_COUNTER_COUNT,
+            "invalid emission counter map length: expected {}, found {}",
+            EMISSION_COUNTER_COUNT,
+            emission_counters.len()
+        );
+
+        for name in SCHEDULER_PROGRAMS {
+            attach_btf_tracepoint(&mut ebpf, &btf, name)?;
+        }
+
         Ok(Self {
-            _ebpf: ebpf,
+            ebpf: Some(ebpf),
             events,
+            emission_counters,
         })
+    }
+
+    /// Release the loaded eBPF programs and their attached links.
+    ///
+    /// The event ring buffer and emission counter maps remain
+    /// accessible for final draining and accounting.
+    ///
+    /// Calling this method repeatedly has no additional effect.
+    ///
+    /// This method does not independently establish that all
+    /// in-flight kernel invocations have completed.
+    pub fn stop(&mut self) {
+        drop(self.ebpf.take());
+    }
+
+    /// Retrieve aggregate kernel-side emission counters.
+    ///
+    /// Values are summed across all possible CPUs. While the
+    /// producers remain active, the counters may represent
+    /// different instants in time.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if a counter cannot be read or its
+    /// aggregate value exceeds the representable range.
+    pub fn emission_counts(&self) -> Result<EmissionCounts> {
+        Ok(EmissionCounts {
+            attempted: self.read_emission_counter(EMISSION_ATTEMPTED)?,
+            submitted: self.read_emission_counter(EMISSION_SUBMITTED)?,
+            dropped: self.read_emission_counter(EMISSION_DROPPED)?,
+        })
+    }
+
+    fn read_emission_counter(&self, index: u32) -> Result<u64> {
+        let values = self
+            .emission_counters
+            .get(&index, 0)
+            .with_context(|| format!("failed to read emission counter {index}"))?;
+
+        sum_cpu_counters(&values)
+            .with_context(|| format!("failed to aggregate emission counter {index}"))
     }
 
     /// Drain all records currently available from the eBPF ring buffer.
     ///
     /// Each wire record is copied out of Aya's ring-buffer storage before it
-    /// is normalized. The callback receives `AiSpy`'s semantic `Event` type, not
+    /// is normalized. The callback receives `aispy`'s semantic `Event` type, not
     /// the eBPF wire representation.
     ///
     /// # Errors
@@ -91,6 +170,14 @@ impl EbpfCollector {
 
         Ok(count)
     }
+}
+
+fn sum_cpu_counters(values: &[u64]) -> Result<u64> {
+    values.iter().try_fold(0_u64, |total, &value| {
+        total
+            .checked_add(value)
+            .context("aggregate emission counter overflow")
+    })
 }
 
 fn attach_btf_tracepoint(ebpf: &mut Ebpf, btf: &Btf, name: &str) -> Result<()> {
@@ -265,4 +352,41 @@ fn normalize_sched_migrate(
 
         ..Event::default()
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sum_cpu_counters;
+
+    #[test]
+    fn aggregates_emission_counters_across_cpus() {
+        let values = [100, 200, 300, 400];
+
+        assert_eq!(sum_cpu_counters(&values).unwrap(), 1_000);
+    }
+
+    #[test]
+    fn aggregates_zero_emission_counters() {
+        let values = [0, 0, 0, 0];
+
+        assert_eq!(sum_cpu_counters(&values).unwrap(), 0);
+    }
+
+    #[test]
+    fn aggregates_empty_emission_counters() {
+        assert_eq!(sum_cpu_counters(&[]).unwrap(), 0);
+    }
+
+    #[test]
+    fn rejects_aggregate_emission_counter_overflow() {
+        let values = [u64::MAX, 1];
+
+        let error = sum_cpu_counters(&values).unwrap_err();
+
+        assert!(
+            error
+                .to_string()
+                .contains("aggregate emission counter overflow")
+        );
+    }
 }

@@ -52,7 +52,7 @@ fn main() -> Result<()> {
     match cli.command {
         Command::Run { output, command } => run(&config, output, &command),
         Command::Collect { pid, output } => collect(pid, &config, output),
-        Command::Verify { run } => verify(&run),
+        Command::Verify { run, threads } => verify(&run, &threads),
         Command::Analyze { run } => analyze(run),
     }
 }
@@ -265,16 +265,59 @@ fn capture(
     events.clear();
 
     if let Some(collector) = ebpf.as_mut() {
-        counts.ebpf += collector
+        collector.stop();
+
+        debug!("eBPF producer ownership released");
+
+        let drained = collector
             .drain(&mut entities, &mut |event| {
                 events.push(event);
             })
             .context("failed to drain final eBPF events")?;
+
+        counts.ebpf += drained;
+
+        debug!(
+            drained,
+            received = counts.ebpf,
+            "final eBPF drain completed"
+        );
     }
 
     counts.nvml += sample_nvml(nvml, &config.nvml, &mut entities, &mut events)?;
 
     writer.write(&events)?;
+
+    if let Some(collector) = ebpf.as_ref() {
+        let emission = collector
+            .emission_counts()
+            .context("failed to retrieve eBPF emission counters")?;
+
+        let received =
+            u64::try_from(counts.ebpf).context("eBPF received count exceeds u64 range")?;
+
+        let emission_balanced =
+            emission.submitted.checked_add(emission.dropped) == Some(emission.attempted);
+
+        let transport_balanced = emission.submitted == received;
+
+        info!(
+            attempted = emission.attempted,
+            submitted = emission.submitted,
+            dropped = emission.dropped,
+            received,
+            emission_balanced,
+            transport_balanced,
+            "eBPF emission accounting snapshot"
+        );
+
+        if !emission_balanced || !transport_balanced {
+            warn!(
+                emission_balanced,
+                transport_balanced, "eBPF emission accounting discrepancy"
+            );
+        }
+    }
 
     Ok((status, counts))
 }
@@ -429,13 +472,17 @@ fn create_run(output: Option<PathBuf>) -> Result<(Uuid, PathBuf)> {
     Ok((run_id, run_dir))
 }
 
-fn verify(run: &Path) -> Result<()> {
-    let result = verify::verify(run)?;
+fn verify(run: &Path, threads: &[u32]) -> Result<()> {
+    let result = verify::verify(run, threads)?;
 
-    let report = serde_json::json!({
+    let mut report = serde_json::json!({
         "run_id": result.run_id,
         "events": result.events,
     });
+
+    if !result.threads.is_empty() {
+        report["threads"] = serde_json::to_value(&result.threads)?;
+    }
 
     println!("{}", serde_json::to_string_pretty(&report)?);
 
@@ -444,6 +491,11 @@ fn verify(run: &Path) -> Result<()> {
 
 fn analyze(_run: PathBuf) -> Result<()> {
     anyhow::bail!("analyze is not yet implemented")
+}
+
+/// Encode a Linux thread identifier as a run entity identifier.
+const fn thread_entity_id(tid: u32) -> u64 {
+    0x2000_0000_0000_0000 | tid as u64
 }
 
 #[derive(Default)]
@@ -457,7 +509,7 @@ impl EntityResolver for RunEntities {
     }
 
     fn thread(&mut self, tid: u32) -> aispy::Result<u64> {
-        Ok(0x2000_0000_0000_0000 | u64::from(tid))
+        Ok(thread_entity_id(tid))
     }
 
     fn gpu(&mut self, _device: u32) -> aispy::Result<u64> {

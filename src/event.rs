@@ -15,14 +15,14 @@ pub struct Event {
     pub value_i64: Option<i64>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub enum ClockDomain {
     #[default]
     HostMonotonic,
     Device,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub enum EventSource {
     #[default]
     Ebpf,
@@ -60,6 +60,14 @@ impl ClockDomain {
             Self::Device => "device",
         }
     }
+
+    /// Resolve a persisted clock-domain name.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        [Self::HostMonotonic, Self::Device]
+            .into_iter()
+            .find(|domain| domain.as_str() == name)
+    }
 }
 
 impl EventSource {
@@ -72,6 +80,20 @@ impl EventSource {
             Self::Nvml => "nvml",
             Self::Device => "device",
         }
+    }
+
+    /// Resolve a persisted event-source name.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        [
+            Self::Ebpf,
+            Self::Semantic,
+            Self::Cupti,
+            Self::Nvml,
+            Self::Device,
+        ]
+        .into_iter()
+        .find(|source| source.as_str() == name)
     }
 }
 
@@ -91,6 +113,68 @@ impl EventKind {
             Self::GpuMemoryUtilization => "gpu.memory.utilization",
             Self::GpuMemoryUsed => "gpu.memory.used",
             Self::GpuPowerUsage => "gpu.power.usage",
+        }
+    }
+
+    /// Resolve a persisted event-kind name.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        [
+            Self::SchedulerMigrate,
+            Self::SchedulerWakeup,
+            Self::SchedulerSwitch,
+            Self::ObservationBegin,
+            Self::ObservationEnd,
+            Self::GpuUtilization,
+            Self::GpuMemoryUtilization,
+            Self::GpuMemoryUsed,
+            Self::GpuPowerUsage,
+            Self::DeviceMarker,
+            Self::DeviceRangeBegin,
+            Self::DeviceRangeEnd,
+        ]
+        .into_iter()
+        .find(|kind| kind.as_str() == name)
+    }
+
+    /// Return the event source associated with this kind.
+    #[must_use]
+    pub const fn expected_source(&self) -> EventSource {
+        match self {
+            Self::SchedulerMigrate | Self::SchedulerWakeup | Self::SchedulerSwitch => {
+                EventSource::Ebpf
+            }
+
+            Self::ObservationBegin | Self::ObservationEnd => EventSource::Semantic,
+
+            Self::GpuUtilization
+            | Self::GpuMemoryUtilization
+            | Self::GpuMemoryUsed
+            | Self::GpuPowerUsage => EventSource::Nvml,
+
+            Self::DeviceMarker | Self::DeviceRangeBegin | Self::DeviceRangeEnd => {
+                EventSource::Device
+            }
+        }
+    }
+
+    /// Return the clock domain associated with this kind.
+    #[must_use]
+    pub const fn expected_clock_domain(&self) -> ClockDomain {
+        match self {
+            Self::SchedulerMigrate
+            | Self::SchedulerWakeup
+            | Self::SchedulerSwitch
+            | Self::ObservationBegin
+            | Self::ObservationEnd
+            | Self::GpuUtilization
+            | Self::GpuMemoryUtilization
+            | Self::GpuMemoryUsed
+            | Self::GpuPowerUsage => ClockDomain::HostMonotonic,
+
+            Self::DeviceMarker | Self::DeviceRangeBegin | Self::DeviceRangeEnd => {
+                ClockDomain::Device
+            }
         }
     }
 }

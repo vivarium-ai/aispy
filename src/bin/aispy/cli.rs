@@ -52,8 +52,15 @@ pub enum Command {
 
     /// Verify the integrity and internal consistency of a captured run.
     ///
-    /// Checks the run metadata, schemas, files, and recorded integrity data.
-    Verify { run: PathBuf },
+    /// Optionally require scheduler observations for specific Linux threads.
+    Verify {
+        run: PathBuf,
+
+        /// Linux thread ID for which scheduler observations are required.
+        #[arg(long = "thread", value_name = "TID",
+          value_parser = clap::value_parser!(u32).range(1..))]
+        threads: Vec<u32>,
+    },
 
     /// Analyze a completed run for performance bottlenecks.
     ///
@@ -235,5 +242,26 @@ mod tests {
         .unwrap();
 
         assert_eq!(cli.log_level.as_deref(), Some("warn,aispy=debug"));
+    }
+
+    #[test]
+    fn verify_accepts_thread_ids() {
+        let cli = Cli::try_parse_from([
+            "aispy", "verify", "run", "--thread", "1234", "--thread", "5678",
+        ])
+        .unwrap();
+
+        match cli.command {
+            Command::Verify { run, threads } => {
+                assert_eq!(run, PathBuf::from("run"));
+                assert_eq!(threads, vec![1234, 5678]);
+            }
+            other => panic!("unexpected command: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn verify_rejects_zero_thread_id() {
+        assert!(Cli::try_parse_from(["aispy", "verify", "run", "--thread", "0",]).is_err());
     }
 }
