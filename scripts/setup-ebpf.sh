@@ -12,6 +12,7 @@ if ! command -v cargo-binstall >/dev/null 2>&1; then
 fi
 
 cargo binstall --no-confirm bpf-linker
+cargo binstall --no-confirm bindgen-cli@0.73.2
 
 if ! command -v aya-tool >/dev/null 2>&1; then
     cargo install --git https://github.com/aya-rs/aya -- aya-tool

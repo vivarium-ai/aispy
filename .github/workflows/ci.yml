@@ -60,18 +60,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: |
-          uname -a
-          cat /etc/os-release
-
-          command -v aya-tool
-          command -v bpf-linker
-          command -v clang
-          command -v bpftool
-
-          ls -l /sys/kernel/btf/vmlinux
-
-          ldconfig -p | grep libclang
       - run: make setup-dev
       - run: make setup-ebpf
       - run: make build-ebpf
