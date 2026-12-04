@@ -59,6 +59,13 @@ test-cli: ## Run CLI tests
 test-ebpf: ## Run eBPF module tests
 	$(SCRIPTS_DIR)/test-ebpf.sh
 
+##@ Container Management
+build-container: ## Build the Lima container
+	$(SCRIPTS_DIR)/build-container.sh
+
+build-nvidia-container: ## Build the Lima container
+	$(SCRIPTS_DIR)/build-nvidia-container.sh
+
 ##@ Project Management
 install: build ## Install the project
 	$(SCRIPTS_DIR)/install.sh

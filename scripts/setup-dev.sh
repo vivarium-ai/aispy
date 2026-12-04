@@ -49,6 +49,15 @@ if ! command -v duckdb >/dev/null 2>&1; then
   curl -fsSL https://install.duckdb.org | sh
 fi
 
+# eBPF machinery
+if ! command -v cargo-binstall >/dev/null 2>&1; then
+  cargo install --locked cargo-binstall --version 1.26.2
+fi
+
+cargo binstall --no-confirm \
+  bpf-linker@0.13.0 \
+  bindgen-cli@0.73.2
+
 # Register it once for future interactive Bash sessions.
 REGISTRATION=". \"$HOME/.config/aispy/env.sh\""
 

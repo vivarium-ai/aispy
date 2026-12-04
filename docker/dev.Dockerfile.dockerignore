@@ -1,0 +1,14 @@
+# Exclude everything by default.
+**
+
+# Development environment provisioning.
+!scripts/
+!scripts/setup-dev.sh
+!scripts/env.sh
+
+# Rust toolchain configuration, if present.
+!rust-toolchain.toml
+
+# Container build definition.
+!docker/
+!docker/dev.Dockerfile
