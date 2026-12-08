@@ -3,64 +3,73 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
 permissions:
   contents: read
+  packages: read
 
 env:
   CARGO_TERM_COLOR: always
-  SUDO: sudo
+  SUDO: ""
 
 jobs:
   verify-workspace:
     name: Verify workspace
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vivarium-ai/aispy-dev:dev
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: make setup-dev
       - run: make verify-workspace
 
   library:
     name: Build support library
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vivarium-ai/aispy-dev:dev
     needs: verify-workspace
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: make setup-dev
       - run: make build-library
+      - run: make build-macros
 
   cuda:
     name: Build CUDA instrumentation
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vivarium-ai/aispy-dev:dev
     needs: verify-workspace
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: make setup-dev
       - run: make build-cuda
 
   cli:
     name: Build CLI
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vivarium-ai/aispy-dev:dev
     needs: verify-workspace
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: make setup-dev
       - run: make build-cli
       - run: make test-cli
 
   ebpf:
     name: Build eBPF
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vivarium-ai/aispy-dev:dev
+      options: --privileged
     needs: verify-workspace
     steps:
       - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
-      - run: make setup-dev
       - run: make setup-ebpf
       - run: make build-ebpf
       - run: make test-ebpf
