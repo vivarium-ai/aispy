@@ -33,9 +33,7 @@ default = []
 
 # Builds the aispy command-line frontend.
 cli = [
-    "dep:blake3",
     "dep:clap",
-    "dep:duckdb",
     "dep:etcetera",
     "dep:serde",
     "dep:serde_json",
@@ -68,9 +66,7 @@ uuid = { version = "1", features = ["serde", "v7"] }
 # Collection and storage.
 anyhow = "1"
 arrow = "59"
-blake3 = { version = "1", optional = true }
 clap = { version = "4.6", features = ["derive"], optional = true }
-duckdb = { version = "1", optional = true }
 parquet = { version = "59", features = ["arrow"] }
 serde_json = { version = "1", optional = true }
 toml = { version = "1", optional = true }

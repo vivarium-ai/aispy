@@ -22,7 +22,9 @@ $SUDO apt-get install -y --no-install-recommends \
   pkg-config \
   linux-tools-common \
   podman \
-  ripgrep
+  ripgrep \
+  jq \
+  shellcheck
 
 # Install the version-controlled environment configuration.
 install -Dm644 "$SCRIPT_DIR/env.sh" "$ENV_FILE"
@@ -36,6 +38,10 @@ if ! command -v rustup >/dev/null 2>&1; then
     sh -s -- -y --no-modify-path
 fi
 
+# Refresh PATH after Rust installation.
+# shellcheck source=/dev/null
+. "$ENV_FILE"
+
 rustup toolchain install nightly
 rustup component add rust-src --toolchain nightly
 
@@ -48,6 +54,10 @@ fi
 if ! command -v duckdb >/dev/null 2>&1; then
   curl -fsSL https://install.duckdb.org | sh
 fi
+
+# Refresh PATH after DuckDB installation.
+# shellcheck source=/dev/null
+. "$ENV_FILE"
 
 # eBPF machinery
 if ! command -v cargo-binstall >/dev/null 2>&1; then

@@ -1,6 +1,6 @@
 # Versioning
 VERSION ?= $(shell (git describe --tags 2>/dev/null || echo "develop") | sed 's/^v//')
-REVISION ?= $(shell git rev-parse --short HEAD)
+REVISION ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 
 export VERSION
 export REVISION

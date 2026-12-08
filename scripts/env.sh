@@ -12,7 +12,7 @@ aispy_prepend_path() {
   esac
 }
 
-aispy_prepend_path "$HOME/.cargo/bin"
+aispy_prepend_path "${CARGO_HOME:-$HOME/.cargo}/bin"
 aispy_prepend_path "$HOME/.duckdb/cli/latest"
 
 export PATH
