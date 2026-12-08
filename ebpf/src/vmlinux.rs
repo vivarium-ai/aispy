@@ -57,7 +57,11 @@ where
             index % 8
         };
         let mask = 1 << bit_index;
-        if val { byte | mask } else { byte & !mask }
+        if val {
+            byte | mask
+        } else {
+            byte & !mask
+        }
     }
     #[inline]
     pub fn set_bit(&mut self, index: usize, val: bool) {
@@ -715,27 +719,28 @@ pub mod bpf_arg_type {
     pub const ARG_CONST_SIZE_OR_ZERO: Type = 7;
     pub const ARG_PTR_TO_CTX: Type = 8;
     pub const ARG_ANYTHING: Type = 9;
-    pub const ARG_PTR_TO_SPIN_LOCK: Type = 10;
-    pub const ARG_PTR_TO_SOCK_COMMON: Type = 11;
-    pub const ARG_PTR_TO_SOCKET: Type = 12;
-    pub const ARG_PTR_TO_BTF_ID: Type = 13;
-    pub const ARG_PTR_TO_RINGBUF_MEM: Type = 14;
-    pub const ARG_CONST_ALLOC_SIZE_OR_ZERO: Type = 15;
-    pub const ARG_PTR_TO_BTF_ID_SOCK_COMMON: Type = 16;
-    pub const ARG_PTR_TO_PERCPU_BTF_ID: Type = 17;
-    pub const ARG_PTR_TO_FUNC: Type = 18;
-    pub const ARG_PTR_TO_STACK: Type = 19;
-    pub const ARG_PTR_TO_CONST_STR: Type = 20;
-    pub const ARG_PTR_TO_TIMER: Type = 21;
-    pub const ARG_KPTR_XCHG_DEST: Type = 22;
-    pub const ARG_PTR_TO_DYNPTR: Type = 23;
-    pub const __BPF_ARG_TYPE_MAX: Type = 24;
+    pub const ARG_SCALAR: Type = 10;
+    pub const ARG_PTR_TO_SPIN_LOCK: Type = 11;
+    pub const ARG_PTR_TO_SOCK_COMMON: Type = 12;
+    pub const ARG_PTR_TO_SOCKET: Type = 13;
+    pub const ARG_PTR_TO_BTF_ID: Type = 14;
+    pub const ARG_PTR_TO_RINGBUF_MEM: Type = 15;
+    pub const ARG_CONST_ALLOC_SIZE_OR_ZERO: Type = 16;
+    pub const ARG_PTR_TO_BTF_ID_SOCK_COMMON: Type = 17;
+    pub const ARG_PTR_TO_PERCPU_BTF_ID: Type = 18;
+    pub const ARG_PTR_TO_FUNC: Type = 19;
+    pub const ARG_PTR_TO_STACK: Type = 20;
+    pub const ARG_PTR_TO_CONST_STR: Type = 21;
+    pub const ARG_PTR_TO_TIMER: Type = 22;
+    pub const ARG_KPTR_XCHG_DEST: Type = 23;
+    pub const ARG_PTR_TO_DYNPTR: Type = 24;
+    pub const __BPF_ARG_TYPE_MAX: Type = 25;
     pub const ARG_PTR_TO_MAP_VALUE_OR_NULL: Type = 259;
     pub const ARG_PTR_TO_MEM_OR_NULL: Type = 260;
     pub const ARG_PTR_TO_CTX_OR_NULL: Type = 264;
-    pub const ARG_PTR_TO_SOCKET_OR_NULL: Type = 268;
-    pub const ARG_PTR_TO_STACK_OR_NULL: Type = 275;
-    pub const ARG_PTR_TO_BTF_ID_OR_NULL: Type = 269;
+    pub const ARG_PTR_TO_SOCKET_OR_NULL: Type = 269;
+    pub const ARG_PTR_TO_STACK_OR_NULL: Type = 276;
+    pub const ARG_PTR_TO_BTF_ID_OR_NULL: Type = 270;
     pub const ARG_PTR_TO_UNINIT_MEM: Type = 67141636;
     pub const ARG_PTR_TO_FIXED_SIZE_MEM: Type = 262148;
     pub const __BPF_ARG_TYPE_LIMIT: Type = 536870911;
@@ -4352,13 +4357,14 @@ pub struct Qdisc {
     pub hash: hlist_node,
     pub handle: u32_,
     pub parent: u32_,
+    pub depth: ::aya_ebpf::cty::c_int,
     pub dev_queue: *mut netdev_queue,
     pub rate_est: *mut net_rate_estimator,
     pub cpu_bstats: *mut gnet_stats_basic_sync,
     pub cpu_qstats: *mut gnet_stats_queue,
     pub pad: ::aya_ebpf::cty::c_int,
     pub refcnt: refcount_t,
-    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 24usize]>,
+    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 16usize]>,
     pub __cacheline_group_begin__Qdisc_read_mostly: __IncompleteArrayField<__u8>,
     pub gso_skb: sk_buff_head,
     pub next_sched: *mut Qdisc,
@@ -4386,8 +4392,8 @@ pub struct Qdisc {
 impl Qdisc {
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_1() -> __BindgenBitfieldUnit<[u8; 24usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 24usize]> = Default::default();
+    pub fn new_bitfield_1() -> __BindgenBitfieldUnit<[u8; 16usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 16usize]> = Default::default();
         __bindgen_bitfield_unit
     }
     #[inline]
@@ -6380,12 +6386,12 @@ impl device {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn can_match(&self) -> bool_ {
+    pub fn dma_skip_sync(&self) -> bool_ {
         unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<4usize, 1u8>() as u8) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_can_match(&mut self, val: bool_) {
+    pub fn set_dma_skip_sync(&mut self, val: bool_) {
         unsafe {
             let val: u8 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<4usize, 1u8>(val as u64)
@@ -6393,7 +6399,7 @@ impl device {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn can_match_raw(this: *const Self) -> bool_ {
+    pub unsafe fn dma_skip_sync_raw(this: *const Self) -> bool_ {
         unsafe {
             ::core::mem::transmute(
                 <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_get_const::<4usize, 1u8>(
@@ -6404,7 +6410,7 @@ impl device {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_can_match_raw(this: *mut Self, val: bool_) {
+    pub unsafe fn set_dma_skip_sync_raw(this: *mut Self, val: bool_) {
         unsafe {
             let val: u8 = ::core::mem::transmute(val);
             <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<4usize, 1u8>(
@@ -6415,12 +6421,12 @@ impl device {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn dma_skip_sync(&self) -> bool_ {
+    pub fn dma_iommu(&self) -> bool_ {
         unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<5usize, 1u8>() as u8) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_dma_skip_sync(&mut self, val: bool_) {
+    pub fn set_dma_iommu(&mut self, val: bool_) {
         unsafe {
             let val: u8 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<5usize, 1u8>(val as u64)
@@ -6428,7 +6434,7 @@ impl device {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn dma_skip_sync_raw(this: *const Self) -> bool_ {
+    pub unsafe fn dma_iommu_raw(this: *const Self) -> bool_ {
         unsafe {
             ::core::mem::transmute(
                 <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_get_const::<5usize, 1u8>(
@@ -6439,45 +6445,10 @@ impl device {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_dma_skip_sync_raw(this: *mut Self, val: bool_) {
-        unsafe {
-            let val: u8 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<5usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn dma_iommu(&self) -> bool_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<6usize, 1u8>() as u8) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_dma_iommu(&mut self, val: bool_) {
-        unsafe {
-            let val: u8 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<6usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn dma_iommu_raw(this: *const Self) -> bool_ {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_get_const::<6usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u8,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
     pub unsafe fn set_dma_iommu_raw(this: *mut Self, val: bool_) {
         unsafe {
             let val: u8 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<6usize, 1u8>(
+            <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<5usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -6490,7 +6461,6 @@ impl device {
         offline: bool_,
         of_node_reused: bool_,
         state_synced: bool_,
-        can_match: bool_,
         dma_skip_sync: bool_,
         dma_iommu: bool_,
     ) -> __BindgenBitfieldUnit<[u8; 1usize]> {
@@ -6512,14 +6482,10 @@ impl device {
             state_synced as u64
         });
         __bindgen_bitfield_unit.set_const::<4usize, 1u8>({
-            let can_match: u8 = unsafe { ::core::mem::transmute(can_match) };
-            can_match as u64
-        });
-        __bindgen_bitfield_unit.set_const::<5usize, 1u8>({
             let dma_skip_sync: u8 = unsafe { ::core::mem::transmute(dma_skip_sync) };
             dma_skip_sync as u64
         });
-        __bindgen_bitfield_unit.set_const::<6usize, 1u8>({
+        __bindgen_bitfield_unit.set_const::<5usize, 1u8>({
             let dma_iommu: u8 = unsafe { ::core::mem::transmute(dma_iommu) };
             dma_iommu as u64
         });
@@ -9761,7 +9727,7 @@ pub struct audit_names {
     pub name: *mut filename,
     pub name_len: ::aya_ebpf::cty::c_int,
     pub hidden: bool_,
-    pub ino: ::aya_ebpf::cty::c_ulong,
+    pub ino: u64_,
     pub dev: dev_t,
     pub mode: umode_t,
     pub uid: kuid_t,
@@ -11154,6 +11120,7 @@ pub struct blkg_policy_data {
     pub blkg: *mut blkcg_gq,
     pub plid: ::aya_ebpf::cty::c_int,
     pub online: bool_,
+    pub callback_head: callback_head,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -11234,6 +11201,7 @@ pub struct block_device_operations {
 #[derive(Copy, Clone)]
 pub struct bpf_map {
     pub sha: [u8_; 32usize],
+    pub excl: u32_,
     pub ops: *const bpf_map_ops,
     pub inner_map_meta: *mut bpf_map,
     pub security: *mut ::aya_ebpf::cty::c_void,
@@ -11304,6 +11272,8 @@ pub struct bpf_arena {
     pub spinlock: rqspinlock_t,
     pub vma_list: list_head,
     pub lock: mutex,
+    pub zap_gen: u64_,
+    pub zap_mutex: mutex,
     pub free_irq: irq_work,
     pub free_work: work_struct,
     pub free_spans: llist_head,
@@ -16421,6 +16391,7 @@ pub struct bpf_func_state {
     pub in_async_callback_fn: bool_,
     pub in_exception_callback_fn: bool_,
     pub callback_depth: u32_,
+    pub insns_subtotal: u32_,
     pub stack: *mut bpf_stack_state,
     pub allocated_stack: ::aya_ebpf::cty::c_int,
 }
@@ -16697,6 +16668,7 @@ pub struct bpf_insn_aux_data {
     pub prune_point: bool_,
     pub force_checkpoint: bool_,
     pub calls_callback: bool_,
+    pub jump_target: bool_,
     pub scc: u32_,
     pub live_regs_before: u16_,
 }
@@ -17773,7 +17745,7 @@ pub struct sock_filter {
 #[repr(C)]
 pub struct bpf_prog {
     pub pages: u16_,
-    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 2usize]>,
+    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 3usize]>,
     pub type_: bpf_prog_type::Type,
     pub expected_attach_type: bpf_attach_type::Type,
     pub len: u32_,
@@ -17824,34 +17796,34 @@ pub struct bpf_prog__bindgen_ty_2__bindgen_ty_2__bindgen_ty_1 {}
 impl bpf_prog {
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn jited(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<0usize, 1u8>() as u16) }
+    pub fn jited(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<0usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_jited(&mut self, val: u16_) {
+    pub fn set_jited(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<0usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn jited_raw(this: *const Self) -> u16_ {
+    pub unsafe fn jited_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<0usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<0usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_jited_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_jited_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<0usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<0usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -17859,34 +17831,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn jit_requested(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<1usize, 1u8>() as u16) }
+    pub fn jit_requested(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<1usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_jit_requested(&mut self, val: u16_) {
+    pub fn set_jit_requested(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<1usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn jit_requested_raw(this: *const Self) -> u16_ {
+    pub unsafe fn jit_requested_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<1usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<1usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_jit_requested_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_jit_requested_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<1usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<1usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -17894,34 +17866,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn gpl_compatible(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<2usize, 1u8>() as u16) }
+    pub fn jit_required(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<2usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_gpl_compatible(&mut self, val: u16_) {
+    pub fn set_jit_required(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<2usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn gpl_compatible_raw(this: *const Self) -> u16_ {
+    pub unsafe fn jit_required_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<2usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<2usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_gpl_compatible_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_jit_required_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<2usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<2usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -17929,34 +17901,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn cb_access(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<3usize, 1u8>() as u16) }
+    pub fn gpl_compatible(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<3usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_cb_access(&mut self, val: u16_) {
+    pub fn set_gpl_compatible(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<3usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn cb_access_raw(this: *const Self) -> u16_ {
+    pub unsafe fn gpl_compatible_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<3usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<3usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_cb_access_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_gpl_compatible_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<3usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<3usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -17964,34 +17936,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn dst_needed(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<4usize, 1u8>() as u16) }
+    pub fn cb_access(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<4usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_dst_needed(&mut self, val: u16_) {
+    pub fn set_cb_access(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<4usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn dst_needed_raw(this: *const Self) -> u16_ {
+    pub unsafe fn cb_access_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<4usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<4usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_dst_needed_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_cb_access_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<4usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<4usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -17999,34 +17971,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn blinding_requested(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<5usize, 1u8>() as u16) }
+    pub fn dst_needed(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<5usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_blinding_requested(&mut self, val: u16_) {
+    pub fn set_dst_needed(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<5usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn blinding_requested_raw(this: *const Self) -> u16_ {
+    pub unsafe fn dst_needed_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<5usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<5usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_blinding_requested_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_dst_needed_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<5usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<5usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18034,34 +18006,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn blinded(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<6usize, 1u8>() as u16) }
+    pub fn blinding_requested(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<6usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_blinded(&mut self, val: u16_) {
+    pub fn set_blinding_requested(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<6usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn blinded_raw(this: *const Self) -> u16_ {
+    pub unsafe fn blinding_requested_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<6usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<6usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_blinded_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_blinding_requested_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<6usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<6usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18069,34 +18041,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn is_func(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<7usize, 1u8>() as u16) }
+    pub fn blinded(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<7usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_is_func(&mut self, val: u16_) {
+    pub fn set_blinded(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<7usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn is_func_raw(this: *const Self) -> u16_ {
+    pub unsafe fn blinded_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<7usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<7usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_is_func_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_blinded_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<7usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<7usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18104,34 +18076,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn kprobe_override(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<8usize, 1u8>() as u16) }
+    pub fn is_func(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<8usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_kprobe_override(&mut self, val: u16_) {
+    pub fn set_is_func(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<8usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn kprobe_override_raw(this: *const Self) -> u16_ {
+    pub unsafe fn is_func_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<8usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<8usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_kprobe_override_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_is_func_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<8usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<8usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18139,34 +18111,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn has_callchain_buf(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<9usize, 1u8>() as u16) }
+    pub fn kprobe_override(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<9usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_has_callchain_buf(&mut self, val: u16_) {
+    pub fn set_kprobe_override(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<9usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn has_callchain_buf_raw(this: *const Self) -> u16_ {
+    pub unsafe fn kprobe_override_raw(this: *const Self) -> u32_ {
         unsafe {
             ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<9usize, 1u8>(
+                <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<9usize, 1u8>(
                     ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u16,
+                ) as u32,
             )
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_has_callchain_buf_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_kprobe_override_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<9usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<9usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18174,34 +18146,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn enforce_expected_attach_type(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<10usize, 1u8>() as u16) }
+    pub fn has_callchain_buf(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<10usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_enforce_expected_attach_type(&mut self, val: u16_) {
+    pub fn set_has_callchain_buf(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<10usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn enforce_expected_attach_type_raw(this: *const Self) -> u16_ {
+    pub unsafe fn has_callchain_buf_raw(this: *const Self) -> u32_ {
         unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
+            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<
                 10usize,
                 1u8,
             >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u16)
+                as u32)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_enforce_expected_attach_type_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_has_callchain_buf_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<10usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<10usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18209,34 +18181,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn call_get_stack(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<11usize, 1u8>() as u16) }
+    pub fn enforce_expected_attach_type(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<11usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_call_get_stack(&mut self, val: u16_) {
+    pub fn set_enforce_expected_attach_type(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<11usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn call_get_stack_raw(this: *const Self) -> u16_ {
+    pub unsafe fn enforce_expected_attach_type_raw(this: *const Self) -> u32_ {
         unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
+            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<
                 11usize,
                 1u8,
             >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u16)
+                as u32)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_call_get_stack_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_enforce_expected_attach_type_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<11usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<11usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18244,34 +18216,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn call_get_func_ip(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<12usize, 1u8>() as u16) }
+    pub fn call_get_stack(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<12usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_call_get_func_ip(&mut self, val: u16_) {
+    pub fn set_call_get_stack(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<12usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn call_get_func_ip_raw(this: *const Self) -> u16_ {
+    pub unsafe fn call_get_stack_raw(this: *const Self) -> u32_ {
         unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
+            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<
                 12usize,
                 1u8,
             >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u16)
+                as u32)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_call_get_func_ip_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_call_get_stack_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<12usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<12usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18279,34 +18251,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn call_session_cookie(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<13usize, 1u8>() as u16) }
+    pub fn call_get_func_ip(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<13usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_call_session_cookie(&mut self, val: u16_) {
+    pub fn set_call_get_func_ip(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<13usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn call_session_cookie_raw(this: *const Self) -> u16_ {
+    pub unsafe fn call_get_func_ip_raw(this: *const Self) -> u32_ {
         unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
+            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<
                 13usize,
                 1u8,
             >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u16)
+                as u32)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_call_session_cookie_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_call_get_func_ip_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<13usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<13usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18314,34 +18286,34 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn tstamp_type_access(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<14usize, 1u8>() as u16) }
+    pub fn call_session_cookie(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<14usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_tstamp_type_access(&mut self, val: u16_) {
+    pub fn set_call_session_cookie(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<14usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn tstamp_type_access_raw(this: *const Self) -> u16_ {
+    pub unsafe fn call_session_cookie_raw(this: *const Self) -> u32_ {
         unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
+            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<
                 14usize,
                 1u8,
             >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u16)
+                as u32)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_tstamp_type_access_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_call_session_cookie_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<14usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<14usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18349,34 +18321,69 @@ impl bpf_prog {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn sleepable(&self) -> u16_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<15usize, 1u8>() as u16) }
+    pub fn tstamp_type_access(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<15usize, 1u8>() as u32) }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn set_sleepable(&mut self, val: u16_) {
+    pub fn set_tstamp_type_access(&mut self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
+            let val: u32 = ::core::mem::transmute(val);
             self._bitfield_1.set_const::<15usize, 1u8>(val as u64)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn sleepable_raw(this: *const Self) -> u16_ {
+    pub unsafe fn tstamp_type_access_raw(this: *const Self) -> u32_ {
         unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
+            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<
                 15usize,
                 1u8,
             >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u16)
+                as u32)
         }
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_sleepable_raw(this: *mut Self, val: u16_) {
+    pub unsafe fn set_tstamp_type_access_raw(this: *mut Self, val: u32_) {
         unsafe {
-            let val: u16 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<15usize, 1u8>(
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<15usize, 1u8>(
+                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
+                val as u64,
+            )
+        }
+    }
+    #[inline]
+    #[allow(unnecessary_transmutes)]
+    pub fn sleepable(&self) -> u32_ {
+        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<16usize, 1u8>() as u32) }
+    }
+    #[inline]
+    #[allow(unnecessary_transmutes)]
+    pub fn set_sleepable(&mut self, val: u32_) {
+        unsafe {
+            let val: u32 = ::core::mem::transmute(val);
+            self._bitfield_1.set_const::<16usize, 1u8>(val as u64)
+        }
+    }
+    #[inline]
+    #[allow(unnecessary_transmutes)]
+    pub unsafe fn sleepable_raw(this: *const Self) -> u32_ {
+        unsafe {
+            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 3usize]>>::raw_get_const::<
+                16usize,
+                1u8,
+            >(::core::ptr::addr_of!((*this)._bitfield_1))
+                as u32)
+        }
+    }
+    #[inline]
+    #[allow(unnecessary_transmutes)]
+    pub unsafe fn set_sleepable_raw(this: *mut Self, val: u32_) {
+        unsafe {
+            let val: u32 = ::core::mem::transmute(val);
+            <__BindgenBitfieldUnit<[u8; 3usize]>>::raw_set_const::<16usize, 1u8>(
                 ::core::ptr::addr_of_mut!((*this)._bitfield_1),
                 val as u64,
             )
@@ -18385,87 +18392,92 @@ impl bpf_prog {
     #[inline]
     #[allow(unnecessary_transmutes)]
     pub fn new_bitfield_1(
-        jited: u16_,
-        jit_requested: u16_,
-        gpl_compatible: u16_,
-        cb_access: u16_,
-        dst_needed: u16_,
-        blinding_requested: u16_,
-        blinded: u16_,
-        is_func: u16_,
-        kprobe_override: u16_,
-        has_callchain_buf: u16_,
-        enforce_expected_attach_type: u16_,
-        call_get_stack: u16_,
-        call_get_func_ip: u16_,
-        call_session_cookie: u16_,
-        tstamp_type_access: u16_,
-        sleepable: u16_,
-    ) -> __BindgenBitfieldUnit<[u8; 2usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 2usize]> = Default::default();
+        jited: u32_,
+        jit_requested: u32_,
+        jit_required: u32_,
+        gpl_compatible: u32_,
+        cb_access: u32_,
+        dst_needed: u32_,
+        blinding_requested: u32_,
+        blinded: u32_,
+        is_func: u32_,
+        kprobe_override: u32_,
+        has_callchain_buf: u32_,
+        enforce_expected_attach_type: u32_,
+        call_get_stack: u32_,
+        call_get_func_ip: u32_,
+        call_session_cookie: u32_,
+        tstamp_type_access: u32_,
+        sleepable: u32_,
+    ) -> __BindgenBitfieldUnit<[u8; 3usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 3usize]> = Default::default();
         __bindgen_bitfield_unit.set_const::<0usize, 1u8>({
-            let jited: u16 = unsafe { ::core::mem::transmute(jited) };
+            let jited: u32 = unsafe { ::core::mem::transmute(jited) };
             jited as u64
         });
         __bindgen_bitfield_unit.set_const::<1usize, 1u8>({
-            let jit_requested: u16 = unsafe { ::core::mem::transmute(jit_requested) };
+            let jit_requested: u32 = unsafe { ::core::mem::transmute(jit_requested) };
             jit_requested as u64
         });
         __bindgen_bitfield_unit.set_const::<2usize, 1u8>({
-            let gpl_compatible: u16 = unsafe { ::core::mem::transmute(gpl_compatible) };
-            gpl_compatible as u64
+            let jit_required: u32 = unsafe { ::core::mem::transmute(jit_required) };
+            jit_required as u64
         });
         __bindgen_bitfield_unit.set_const::<3usize, 1u8>({
-            let cb_access: u16 = unsafe { ::core::mem::transmute(cb_access) };
-            cb_access as u64
+            let gpl_compatible: u32 = unsafe { ::core::mem::transmute(gpl_compatible) };
+            gpl_compatible as u64
         });
         __bindgen_bitfield_unit.set_const::<4usize, 1u8>({
-            let dst_needed: u16 = unsafe { ::core::mem::transmute(dst_needed) };
-            dst_needed as u64
+            let cb_access: u32 = unsafe { ::core::mem::transmute(cb_access) };
+            cb_access as u64
         });
         __bindgen_bitfield_unit.set_const::<5usize, 1u8>({
-            let blinding_requested: u16 = unsafe { ::core::mem::transmute(blinding_requested) };
-            blinding_requested as u64
+            let dst_needed: u32 = unsafe { ::core::mem::transmute(dst_needed) };
+            dst_needed as u64
         });
         __bindgen_bitfield_unit.set_const::<6usize, 1u8>({
-            let blinded: u16 = unsafe { ::core::mem::transmute(blinded) };
-            blinded as u64
+            let blinding_requested: u32 = unsafe { ::core::mem::transmute(blinding_requested) };
+            blinding_requested as u64
         });
         __bindgen_bitfield_unit.set_const::<7usize, 1u8>({
-            let is_func: u16 = unsafe { ::core::mem::transmute(is_func) };
-            is_func as u64
+            let blinded: u32 = unsafe { ::core::mem::transmute(blinded) };
+            blinded as u64
         });
         __bindgen_bitfield_unit.set_const::<8usize, 1u8>({
-            let kprobe_override: u16 = unsafe { ::core::mem::transmute(kprobe_override) };
-            kprobe_override as u64
+            let is_func: u32 = unsafe { ::core::mem::transmute(is_func) };
+            is_func as u64
         });
         __bindgen_bitfield_unit.set_const::<9usize, 1u8>({
-            let has_callchain_buf: u16 = unsafe { ::core::mem::transmute(has_callchain_buf) };
-            has_callchain_buf as u64
+            let kprobe_override: u32 = unsafe { ::core::mem::transmute(kprobe_override) };
+            kprobe_override as u64
         });
         __bindgen_bitfield_unit.set_const::<10usize, 1u8>({
-            let enforce_expected_attach_type: u16 =
+            let has_callchain_buf: u32 = unsafe { ::core::mem::transmute(has_callchain_buf) };
+            has_callchain_buf as u64
+        });
+        __bindgen_bitfield_unit.set_const::<11usize, 1u8>({
+            let enforce_expected_attach_type: u32 =
                 unsafe { ::core::mem::transmute(enforce_expected_attach_type) };
             enforce_expected_attach_type as u64
         });
-        __bindgen_bitfield_unit.set_const::<11usize, 1u8>({
-            let call_get_stack: u16 = unsafe { ::core::mem::transmute(call_get_stack) };
+        __bindgen_bitfield_unit.set_const::<12usize, 1u8>({
+            let call_get_stack: u32 = unsafe { ::core::mem::transmute(call_get_stack) };
             call_get_stack as u64
         });
-        __bindgen_bitfield_unit.set_const::<12usize, 1u8>({
-            let call_get_func_ip: u16 = unsafe { ::core::mem::transmute(call_get_func_ip) };
+        __bindgen_bitfield_unit.set_const::<13usize, 1u8>({
+            let call_get_func_ip: u32 = unsafe { ::core::mem::transmute(call_get_func_ip) };
             call_get_func_ip as u64
         });
-        __bindgen_bitfield_unit.set_const::<13usize, 1u8>({
-            let call_session_cookie: u16 = unsafe { ::core::mem::transmute(call_session_cookie) };
+        __bindgen_bitfield_unit.set_const::<14usize, 1u8>({
+            let call_session_cookie: u32 = unsafe { ::core::mem::transmute(call_session_cookie) };
             call_session_cookie as u64
         });
-        __bindgen_bitfield_unit.set_const::<14usize, 1u8>({
-            let tstamp_type_access: u16 = unsafe { ::core::mem::transmute(tstamp_type_access) };
+        __bindgen_bitfield_unit.set_const::<15usize, 1u8>({
+            let tstamp_type_access: u32 = unsafe { ::core::mem::transmute(tstamp_type_access) };
             tstamp_type_access as u64
         });
-        __bindgen_bitfield_unit.set_const::<15usize, 1u8>({
-            let sleepable: u16 = unsafe { ::core::mem::transmute(sleepable) };
+        __bindgen_bitfield_unit.set_const::<16usize, 1u8>({
+            let sleepable: u32 = unsafe { ::core::mem::transmute(sleepable) };
             sleepable as u64
         });
         __bindgen_bitfield_unit
@@ -18513,6 +18525,7 @@ pub struct bpf_prog_aux {
     pub offload_requested: bool_,
     pub attach_btf_trace: bool_,
     pub attach_tracing_prog: bool_,
+    pub tramp_linked: bool_,
     pub func_proto_unreliable: bool_,
     pub tail_call_reachable: bool_,
     pub xdp_has_frags: bool_,
@@ -18877,6 +18890,8 @@ pub struct bpf_subprog_info {
     pub exit_idx: u32_,
     pub stack_depth: u16_,
     pub stack_extra: u16_,
+    pub insns_total: u32_,
+    pub insns_self: u32_,
     pub fastcall_stack_off: s16,
     pub _bitfield_1: __BindgenBitfieldUnit<[u8; 2usize]>,
     pub priv_stack_mode: priv_stack_mode::Type,
@@ -19921,8 +19936,11 @@ pub struct bpf_tramp_image {
     pub size: ::aya_ebpf::cty::c_int,
     pub ksym: bpf_ksym,
     pub pcref: percpu_ref,
-    pub ip_after_call: *mut ::aya_ebpf::cty::c_void,
-    pub ip_epilogue: *mut ::aya_ebpf::cty::c_void,
+    pub call_orig: bool_,
+    pub tr: *mut bpf_trampoline,
+    pub list: list_head,
+    pub nr_skips: ::aya_ebpf::cty::c_int,
+    pub skips: *mut bpf_tramp_skip,
     pub __bindgen_anon_1: bpf_tramp_image__bindgen_ty_1,
 }
 #[repr(C)]
@@ -19930,6 +19948,13 @@ pub struct bpf_tramp_image {
 pub union bpf_tramp_image__bindgen_ty_1 {
     pub rcu: callback_head,
     pub work: work_struct,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct bpf_tramp_skip {
+    pub prog: *mut bpf_prog,
+    pub nop: *mut ::aya_ebpf::cty::c_void,
+    pub target: *mut ::aya_ebpf::cty::c_void,
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -19947,6 +19972,7 @@ pub struct bpf_trampoline {
     pub progs_hlist: [hlist_head; 3usize],
     pub progs_cnt: [::aya_ebpf::cty::c_int; 3usize],
     pub cur_image: *mut bpf_tramp_image,
+    pub images: list_head,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -20019,6 +20045,7 @@ pub struct bpf_verifier_env {
     pub insn_processed: u32_,
     pub prev_jmps_processed: u32_,
     pub jmps_processed: u32_,
+    pub max_stack_depth: u32_,
     pub verification_time: u64_,
     pub max_states_per_insn: u32_,
     pub total_states: u32_,
@@ -20436,6 +20463,12 @@ pub struct buffer_data_page {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
+pub struct buffer_data_read_page {
+    pub order: ::aya_ebpf::cty::c_uint,
+    pub data: *mut buffer_data_page,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct buffer_page {
     pub list: list_head,
     pub write: local_t,
@@ -20637,7 +20670,9 @@ pub struct callchain {
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct capture_control {
-    pub cc: *mut compact_control,
+    pub zone: *mut zone,
+    pub migratetype: ::aya_ebpf::cty::c_int,
+    pub order: ::aya_ebpf::cty::c_int,
     pub page: *mut page,
 }
 #[repr(C)]
@@ -22568,37 +22603,6 @@ pub struct kernel_ethtool_coalesce {
     pub tx_aggr_max_bytes: u32_,
     pub tx_aggr_max_frames: u32_,
     pub tx_aggr_time_usecs: u32_,
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct compact_control {
-    pub freepages: [list_head; 11usize],
-    pub migratepages: list_head,
-    pub nr_freepages: ::aya_ebpf::cty::c_uint,
-    pub nr_migratepages: ::aya_ebpf::cty::c_uint,
-    pub free_pfn: ::aya_ebpf::cty::c_ulong,
-    pub migrate_pfn: ::aya_ebpf::cty::c_ulong,
-    pub fast_start_pfn: ::aya_ebpf::cty::c_ulong,
-    pub zone: *mut zone,
-    pub total_migrate_scanned: ::aya_ebpf::cty::c_ulong,
-    pub total_free_scanned: ::aya_ebpf::cty::c_ulong,
-    pub fast_search_fail: ::aya_ebpf::cty::c_ushort,
-    pub search_order: ::aya_ebpf::cty::c_short,
-    pub gfp_mask: gfp_t,
-    pub order: ::aya_ebpf::cty::c_int,
-    pub migratetype: ::aya_ebpf::cty::c_int,
-    pub alloc_flags: ::aya_ebpf::cty::c_uint,
-    pub highest_zoneidx: ::aya_ebpf::cty::c_int,
-    pub mode: migrate_mode::Type,
-    pub ignore_skip_hint: bool_,
-    pub no_set_skip_hint: bool_,
-    pub ignore_block_suitable: bool_,
-    pub direct_compaction: bool_,
-    pub proactive_compaction: bool_,
-    pub whole_zone: bool_,
-    pub contended: bool_,
-    pub finish_pageblock: bool_,
-    pub alloc_contig: bool_,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -26431,6 +26435,7 @@ impl devlink_port_attrs {
 pub struct devlink_port {
     pub list: list_head,
     pub region_list: list_head,
+    pub resource_list: list_head,
     pub devlink: *mut devlink,
     pub ops: *const devlink_port_ops,
     pub index: ::aya_ebpf::cty::c_uint,
@@ -29757,7 +29762,11 @@ pub struct strp_callbacks {
 #[derive(Debug, Copy, Clone)]
 pub struct strparser {
     pub sk: *mut sock,
-    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 1usize]>,
+    pub stopped: u8_,
+    pub paused: u8_,
+    pub aborted: u8_,
+    pub interrupted: u8_,
+    pub unrecov_intr: u8_,
     pub skb_nextp: *mut *mut sk_buff,
     pub skb_head: *mut sk_buff,
     pub need_bytes: ::aya_ebpf::cty::c_uint,
@@ -29765,215 +29774,6 @@ pub struct strparser {
     pub work: work_struct,
     pub stats: strp_stats,
     pub cb: strp_callbacks,
-}
-impl strparser {
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn stopped(&self) -> u32_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<0usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_stopped(&mut self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<0usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn stopped_raw(this: *const Self) -> u32_ {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_get_const::<0usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_stopped_raw(this: *mut Self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<0usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn paused(&self) -> u32_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<1usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_paused(&mut self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<1usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn paused_raw(this: *const Self) -> u32_ {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_get_const::<1usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_paused_raw(this: *mut Self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<1usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn aborted(&self) -> u32_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<2usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_aborted(&mut self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<2usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn aborted_raw(this: *const Self) -> u32_ {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_get_const::<2usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_aborted_raw(this: *mut Self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<2usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn interrupted(&self) -> u32_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<3usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_interrupted(&mut self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<3usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn interrupted_raw(this: *const Self) -> u32_ {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_get_const::<3usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_interrupted_raw(this: *mut Self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<3usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn unrecov_intr(&self) -> u32_ {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<4usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_unrecov_intr(&mut self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<4usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn unrecov_intr_raw(this: *const Self) -> u32_ {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_get_const::<4usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_unrecov_intr_raw(this: *mut Self, val: u32_) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 1usize]>>::raw_set_const::<4usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_1(
-        stopped: u32_,
-        paused: u32_,
-        aborted: u32_,
-        interrupted: u32_,
-        unrecov_intr: u32_,
-    ) -> __BindgenBitfieldUnit<[u8; 1usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 1usize]> = Default::default();
-        __bindgen_bitfield_unit.set_const::<0usize, 1u8>({
-            let stopped: u32 = unsafe { ::core::mem::transmute(stopped) };
-            stopped as u64
-        });
-        __bindgen_bitfield_unit.set_const::<1usize, 1u8>({
-            let paused: u32 = unsafe { ::core::mem::transmute(paused) };
-            paused as u64
-        });
-        __bindgen_bitfield_unit.set_const::<2usize, 1u8>({
-            let aborted: u32 = unsafe { ::core::mem::transmute(aborted) };
-            aborted as u64
-        });
-        __bindgen_bitfield_unit.set_const::<3usize, 1u8>({
-            let interrupted: u32 = unsafe { ::core::mem::transmute(interrupted) };
-            interrupted as u64
-        });
-        __bindgen_bitfield_unit.set_const::<4usize, 1u8>({
-            let unrecov_intr: u32 = unsafe { ::core::mem::transmute(unrecov_intr) };
-            unrecov_intr as u64
-        });
-        __bindgen_bitfield_unit
-    }
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -30160,15 +29960,16 @@ pub struct ethtool_fec_hist_value {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct ethtool_fec_hist {
-    pub values: [ethtool_fec_hist_value; 17usize],
-    pub ranges: *const ethtool_fec_hist_range,
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
 pub struct ethtool_fec_hist_range {
     pub low: u16_,
     pub high: u16_,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct ethtool_fec_hist {
+    pub values: [ethtool_fec_hist_value; 17usize],
+    pub ranges: *const ethtool_fec_hist_range,
+    pub ranges_buf: [ethtool_fec_hist_range; 17usize],
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -31394,8 +31195,8 @@ pub struct eventfs_entry {
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub struct eventfs_inode {
+    pub list: list_head,
     pub __bindgen_anon_1: eventfs_inode__bindgen_ty_1,
-    pub children: list_head,
     pub entries: *const eventfs_entry,
     pub name: *const ::aya_ebpf::cty::c_char,
     pub entry_attrs: *mut eventfs_attr,
@@ -31408,7 +31209,7 @@ pub struct eventfs_inode {
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub union eventfs_inode__bindgen_ty_1 {
-    pub list: list_head,
+    pub children: list_head,
     pub rcu: callback_head,
 }
 impl eventfs_inode {
@@ -34511,8 +34312,8 @@ pub struct fscrypt_operations {
     pub get_devices: ::core::option::Option<
         unsafe extern "C" fn(
             arg1: *mut super_block,
-            arg2: *mut ::aya_ebpf::cty::c_uint,
-        ) -> *mut *mut block_device,
+            arg2: *mut *mut block_device,
+        ) -> ::aya_ebpf::cty::c_uint,
     >,
 }
 impl fscrypt_operations {
@@ -34969,16 +34770,7 @@ pub struct futex_hash_bucket {
     pub waiters: atomic_t,
     pub lock: spinlock_t,
     pub chain: plist_head,
-    pub priv_: *mut futex_private_hash,
-    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 32usize]>,
-}
-impl futex_hash_bucket {
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_1() -> __BindgenBitfieldUnit<[u8; 32usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 32usize]> = Default::default();
-        __bindgen_bitfield_unit
-    }
+    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 40usize]>,
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -41455,7 +41247,7 @@ pub struct io_ring_ctx {
 #[derive(Debug, Copy, Clone)]
 pub struct io_ring_ctx__bindgen_ty_1 {
     pub flags: ::aya_ebpf::cty::c_uint,
-    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 2usize]>,
+    pub int_flags: ::aya_ebpf::cty::c_uint,
     pub submitter_task: *mut task_struct,
     pub rings: *mut io_rings,
     pub bpf_filters: *mut *mut io_bpf_filter,
@@ -41464,535 +41256,6 @@ pub struct io_ring_ctx__bindgen_ty_1 {
     pub clock_offset: tk_offsets::Type,
     pub notify_method: task_work_notify_mode::Type,
     pub sq_thread_idle: ::aya_ebpf::cty::c_uint,
-}
-impl io_ring_ctx__bindgen_ty_1 {
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn drain_next(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<0usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_drain_next(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<0usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn drain_next_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<0usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_drain_next_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<0usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn op_restricted(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<1usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_op_restricted(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<1usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn op_restricted_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<1usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_op_restricted_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<1usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn reg_restricted(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<2usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_reg_restricted(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<2usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn reg_restricted_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<2usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_reg_restricted_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<2usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn off_timeout_used(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<3usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_off_timeout_used(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<3usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn off_timeout_used_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<3usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_off_timeout_used_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<3usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn drain_active(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<4usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_drain_active(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<4usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn drain_active_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<4usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_drain_active_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<4usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn has_evfd(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<5usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_has_evfd(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<5usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn has_evfd_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<5usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_has_evfd_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<5usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn task_complete(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<6usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_task_complete(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<6usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn task_complete_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<6usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_task_complete_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<6usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn lockless_cq(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<7usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_lockless_cq(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<7usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn lockless_cq_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<7usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_lockless_cq_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<7usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn syscall_iopoll(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<8usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_syscall_iopoll(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<8usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn syscall_iopoll_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<8usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_syscall_iopoll_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<8usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn poll_activated(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<9usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_poll_activated(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<9usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn poll_activated_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(
-                <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<9usize, 1u8>(
-                    ::core::ptr::addr_of!((*this)._bitfield_1),
-                ) as u32,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_poll_activated_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<9usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn drain_disabled(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<10usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_drain_disabled(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<10usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn drain_disabled_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
-                10usize,
-                1u8,
-            >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u32)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_drain_disabled_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<10usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn compat(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<11usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_compat(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<11usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn compat_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
-                11usize,
-                1u8,
-            >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u32)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_compat_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<11usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn iowq_limits_set(&self) -> ::aya_ebpf::cty::c_uint {
-        unsafe { ::core::mem::transmute(self._bitfield_1.get_const::<12usize, 1u8>() as u32) }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn set_iowq_limits_set(&mut self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            self._bitfield_1.set_const::<12usize, 1u8>(val as u64)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn iowq_limits_set_raw(this: *const Self) -> ::aya_ebpf::cty::c_uint {
-        unsafe {
-            ::core::mem::transmute(<__BindgenBitfieldUnit<[u8; 2usize]>>::raw_get_const::<
-                12usize,
-                1u8,
-            >(::core::ptr::addr_of!((*this)._bitfield_1))
-                as u32)
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub unsafe fn set_iowq_limits_set_raw(this: *mut Self, val: ::aya_ebpf::cty::c_uint) {
-        unsafe {
-            let val: u32 = ::core::mem::transmute(val);
-            <__BindgenBitfieldUnit<[u8; 2usize]>>::raw_set_const::<12usize, 1u8>(
-                ::core::ptr::addr_of_mut!((*this)._bitfield_1),
-                val as u64,
-            )
-        }
-    }
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_1(
-        drain_next: ::aya_ebpf::cty::c_uint,
-        op_restricted: ::aya_ebpf::cty::c_uint,
-        reg_restricted: ::aya_ebpf::cty::c_uint,
-        off_timeout_used: ::aya_ebpf::cty::c_uint,
-        drain_active: ::aya_ebpf::cty::c_uint,
-        has_evfd: ::aya_ebpf::cty::c_uint,
-        task_complete: ::aya_ebpf::cty::c_uint,
-        lockless_cq: ::aya_ebpf::cty::c_uint,
-        syscall_iopoll: ::aya_ebpf::cty::c_uint,
-        poll_activated: ::aya_ebpf::cty::c_uint,
-        drain_disabled: ::aya_ebpf::cty::c_uint,
-        compat: ::aya_ebpf::cty::c_uint,
-        iowq_limits_set: ::aya_ebpf::cty::c_uint,
-    ) -> __BindgenBitfieldUnit<[u8; 2usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 2usize]> = Default::default();
-        __bindgen_bitfield_unit.set_const::<0usize, 1u8>({
-            let drain_next: u32 = unsafe { ::core::mem::transmute(drain_next) };
-            drain_next as u64
-        });
-        __bindgen_bitfield_unit.set_const::<1usize, 1u8>({
-            let op_restricted: u32 = unsafe { ::core::mem::transmute(op_restricted) };
-            op_restricted as u64
-        });
-        __bindgen_bitfield_unit.set_const::<2usize, 1u8>({
-            let reg_restricted: u32 = unsafe { ::core::mem::transmute(reg_restricted) };
-            reg_restricted as u64
-        });
-        __bindgen_bitfield_unit.set_const::<3usize, 1u8>({
-            let off_timeout_used: u32 = unsafe { ::core::mem::transmute(off_timeout_used) };
-            off_timeout_used as u64
-        });
-        __bindgen_bitfield_unit.set_const::<4usize, 1u8>({
-            let drain_active: u32 = unsafe { ::core::mem::transmute(drain_active) };
-            drain_active as u64
-        });
-        __bindgen_bitfield_unit.set_const::<5usize, 1u8>({
-            let has_evfd: u32 = unsafe { ::core::mem::transmute(has_evfd) };
-            has_evfd as u64
-        });
-        __bindgen_bitfield_unit.set_const::<6usize, 1u8>({
-            let task_complete: u32 = unsafe { ::core::mem::transmute(task_complete) };
-            task_complete as u64
-        });
-        __bindgen_bitfield_unit.set_const::<7usize, 1u8>({
-            let lockless_cq: u32 = unsafe { ::core::mem::transmute(lockless_cq) };
-            lockless_cq as u64
-        });
-        __bindgen_bitfield_unit.set_const::<8usize, 1u8>({
-            let syscall_iopoll: u32 = unsafe { ::core::mem::transmute(syscall_iopoll) };
-            syscall_iopoll as u64
-        });
-        __bindgen_bitfield_unit.set_const::<9usize, 1u8>({
-            let poll_activated: u32 = unsafe { ::core::mem::transmute(poll_activated) };
-            poll_activated as u64
-        });
-        __bindgen_bitfield_unit.set_const::<10usize, 1u8>({
-            let drain_disabled: u32 = unsafe { ::core::mem::transmute(drain_disabled) };
-            drain_disabled as u64
-        });
-        __bindgen_bitfield_unit.set_const::<11usize, 1u8>({
-            let compat: u32 = unsafe { ::core::mem::transmute(compat) };
-            compat as u64
-        });
-        __bindgen_bitfield_unit.set_const::<12usize, 1u8>({
-            let iowq_limits_set: u32 = unsafe { ::core::mem::transmute(iowq_limits_set) };
-            iowq_limits_set as u64
-        });
-        __bindgen_bitfield_unit
-    }
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -42270,6 +41533,19 @@ pub struct io_wq_hash {
     pub refs: refcount_t,
     pub map: ::aya_ebpf::cty::c_ulong,
     pub wait: wait_queue_head,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct rt6_info {
+    pub dst: dst_entry,
+    pub from: *mut fib6_info,
+    pub sernum: ::aya_ebpf::cty::c_int,
+    pub rt6i_dst: rt6key,
+    pub rt6i_src: rt6key,
+    pub rt6i_gateway: in6_addr,
+    pub rt6i_idev: *mut inet6_dev,
+    pub rt6i_flags: u32_,
+    pub rt6i_nfheader_len: ::aya_ebpf::cty::c_ushort,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -43338,6 +42614,7 @@ pub struct ip_sf_list {
     pub sf_gsresp: ::aya_ebpf::cty::c_uchar,
     pub sf_oldin: ::aya_ebpf::cty::c_uchar,
     pub sf_crcount: ::aya_ebpf::cty::c_uchar,
+    pub rcu: callback_head,
 }
 #[repr(C)]
 #[derive(Debug)]
@@ -47025,7 +46302,6 @@ pub struct mm_mm_cid {
 #[derive(Debug, Copy, Clone)]
 pub struct uprobes_state {
     pub xol_area: *mut xol_area,
-    pub head_tramps: hlist_head,
 }
 #[repr(C)]
 pub struct mm_struct {
@@ -47109,7 +46385,7 @@ pub struct mm_struct__bindgen_ty_1 {
     pub lru_gen: mm_struct__bindgen_ty_1__bindgen_ty_2,
     pub mm_id: mm_id_t,
     pub __bindgen_padding_0: [u8; 4usize],
-    pub _bitfield_2: __BindgenBitfieldUnit<[u8; 24usize]>,
+    pub _bitfield_2: __BindgenBitfieldUnit<[u8; 32usize]>,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -47128,8 +46404,8 @@ pub struct mm_struct__bindgen_ty_1__bindgen_ty_2 {
 impl mm_struct__bindgen_ty_1 {
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_2() -> __BindgenBitfieldUnit<[u8; 24usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 24usize]> = Default::default();
+    pub fn new_bitfield_2() -> __BindgenBitfieldUnit<[u8; 32usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 32usize]> = Default::default();
         __bindgen_bitfield_unit
     }
 }
@@ -47297,7 +46573,8 @@ impl mnt_namespace {
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct mnt_pcp {
-    pub mnt_count: ::aya_ebpf::cty::c_int,
+    pub mnt_gets: ::aya_ebpf::cty::c_uint,
+    pub mnt_puts: ::aya_ebpf::cty::c_uint,
     pub mnt_writers: ::aya_ebpf::cty::c_int,
 }
 #[repr(C)]
@@ -49181,20 +48458,18 @@ impl rtable {
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
-pub struct rt6_info {
-    pub dst: dst_entry,
-    pub from: *mut fib6_info,
-    pub sernum: ::aya_ebpf::cty::c_int,
-    pub rt6i_dst: rt6key,
-    pub rt6i_src: rt6key,
-    pub rt6i_gateway: in6_addr,
-    pub rt6i_idev: *mut inet6_dev,
-    pub rt6i_flags: u32_,
-    pub rt6i_nfheader_len: ::aya_ebpf::cty::c_ushort,
+pub struct netdev_tc_txq {
+    pub __bindgen_anon_1: netdev_tc_txq__bindgen_ty_1,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union netdev_tc_txq__bindgen_ty_1 {
+    pub __bindgen_anon_1: netdev_tc_txq__bindgen_ty_1__bindgen_ty_1,
+    pub combined: u32_,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct netdev_tc_txq {
+pub struct netdev_tc_txq__bindgen_ty_1__bindgen_ty_1 {
     pub count: u16_,
     pub offset: u16_,
 }
@@ -49530,6 +48805,8 @@ pub struct net_device {
     pub qdisc_hash: [hlist_head; 16usize],
     pub watchdog_timer: timer_list,
     pub watchdog_timeo: ::aya_ebpf::cty::c_int,
+    pub watchdog_lock: spinlock_t,
+    pub watchdog_ref_held: bool_,
     pub proto_down_reason: u32_,
     pub todo_list: list_head,
     pub pcpu_refcnt: *mut ::aya_ebpf::cty::c_int,
@@ -49594,7 +48871,7 @@ pub struct net_device {
     pub net_shaper_hierarchy: *mut net_shaper_hierarchy,
     pub neighbours: [hlist_head; 2usize],
     pub hwprov: *mut hwtstamp_provider,
-    pub _bitfield_3: __BindgenBitfieldUnit<[u8; 24usize]>,
+    pub _bitfield_3: __BindgenBitfieldUnit<[u8; 16usize]>,
     pub priv_: __IncompleteArrayField<u8_>,
 }
 #[repr(C)]
@@ -50109,8 +49386,8 @@ impl net_device {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_3() -> __BindgenBitfieldUnit<[u8; 24usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 24usize]> = Default::default();
+    pub fn new_bitfield_3() -> __BindgenBitfieldUnit<[u8; 16usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 16usize]> = Default::default();
         __bindgen_bitfield_unit
     }
 }
@@ -50687,6 +49964,7 @@ pub struct net_device_path__bindgen_ty_1__bindgen_ty_1 {
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub struct net_device_path__bindgen_ty_1__bindgen_ty_2 {
+    pub dst: *mut dst_entry,
     pub __bindgen_anon_1: net_device_path__bindgen_ty_1__bindgen_ty_2__bindgen_ty_1,
     pub __bindgen_anon_2: net_device_path__bindgen_ty_1__bindgen_ty_2__bindgen_ty_2,
     pub l3_proto: u8_,
@@ -51513,6 +50791,7 @@ pub struct nf_conntrack_expect {
     pub lnode: hlist_node,
     pub hnode: hlist_node,
     pub net: possible_net_t,
+    pub master_tuple: nf_conntrack_tuple,
     pub tuple: nf_conntrack_tuple,
     pub mask: nf_conntrack_tuple_mask,
     pub zone: nf_conntrack_zone,
@@ -51525,7 +50804,7 @@ pub struct nf_conntrack_expect {
     pub helper: *mut nf_conntrack_helper,
     pub assign_helper: *mut nf_conntrack_helper,
     pub master: *mut nf_conn,
-    pub timeout: timer_list,
+    pub timeout: u32_,
     pub saved_addr: nf_inet_addr,
     pub saved_proto: nf_conntrack_man_proto,
     pub dir: ip_conntrack_dir::Type,
@@ -51559,7 +50838,7 @@ pub struct nf_ct_event_notifier {
 pub struct nf_ct_ext {
     pub offset: [u8_; 10usize],
     pub len: u8_,
-    pub gen_id: ::aya_ebpf::cty::c_uint,
+    pub __bindgen_padding_0: [u8; 5usize],
     pub data: __IncompleteArrayField<::aya_ebpf::cty::c_char>,
 }
 #[repr(C)]
@@ -53991,7 +53270,7 @@ pub struct pcpu_tx_sc_stats {
 #[derive(Debug, Copy, Clone)]
 pub struct per_cpu_nodestat {
     pub stat_threshold: s8,
-    pub vm_node_stat_diff: [s8; 51usize],
+    pub vm_node_stat_diff: [s8; 53usize],
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -56752,10 +56031,10 @@ pub struct pglist_data {
     pub _bitfield_2: __BindgenBitfieldUnit<[u8; 8usize]>,
     pub _pad2_: cacheline_padding,
     pub per_cpu_nodestats: *mut per_cpu_nodestat,
-    pub vm_stat: [atomic_long_t; 51usize],
+    pub vm_stat: [atomic_long_t; 53usize],
     pub memtier: *mut memory_tier,
     pub mf_stats: memory_failure_stats,
-    pub _bitfield_3: __BindgenBitfieldUnit<[u8; 48usize]>,
+    pub _bitfield_3: __BindgenBitfieldUnit<[u8; 32usize]>,
 }
 impl pglist_data {
     #[inline]
@@ -56768,6 +56047,12 @@ impl pglist_data {
     #[allow(unnecessary_transmutes)]
     pub fn new_bitfield_2() -> __BindgenBitfieldUnit<[u8; 8usize]> {
         let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 8usize]> = Default::default();
+        __bindgen_bitfield_unit
+    }
+    #[inline]
+    #[allow(unnecessary_transmutes)]
+    pub fn new_bitfield_3() -> __BindgenBitfieldUnit<[u8; 32usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 32usize]> = Default::default();
         __bindgen_bitfield_unit
     }
 }
@@ -59323,7 +58608,6 @@ pub struct proto {
             arg2: *mut msghdr,
             arg3: usize,
             arg4: ::aya_ebpf::cty::c_int,
-            arg5: *mut ::aya_ebpf::cty::c_int,
         ) -> ::aya_ebpf::cty::c_int,
     >,
     pub splice_eof: ::core::option::Option<unsafe extern "C" fn(arg1: *mut socket)>,
@@ -61944,7 +61228,7 @@ pub struct ring_buffer_per_cpu {
     pub reader_lock: raw_spinlock_t,
     pub lock: arch_spinlock_t,
     pub lock_key: lock_class_key,
-    pub free_page: *mut buffer_data_page,
+    pub free_page: buffer_data_read_page,
     pub nr_pages: ::aya_ebpf::cty::c_ulong,
     pub current_context: ::aya_ebpf::cty::c_uint,
     pub pages: *mut list_head,
@@ -61975,10 +61259,9 @@ pub struct ring_buffer_per_cpu {
     pub event_stamp: [u64_; 5usize],
     pub read_stamp: u64_,
     pub pages_removed: ::aya_ebpf::cty::c_ulong,
-    pub mapped: ::aya_ebpf::cty::c_uint,
     pub user_mapped: ::aya_ebpf::cty::c_uint,
     pub mapping_lock: mutex,
-    pub subbuf_ids: *mut ::aya_ebpf::cty::c_ulong,
+    pub subbuf_ids: *mut *mut buffer_page,
     pub meta_page: *mut trace_buffer_meta,
     pub ring_meta: *mut ring_buffer_cpu_meta,
     pub nr_pages_to_update: ::aya_ebpf::cty::c_long,
@@ -63148,7 +62431,6 @@ pub struct scx_rq {
     pub local_dsq: scx_dispatch_q,
     pub runnable_list: list_head,
     pub ddsp_deferred_locals: list_head,
-    pub ops_qseq: ::aya_ebpf::cty::c_ulong,
     pub extra_enq_flags: u64_,
     pub nr_running: u32_,
     pub cpuperf_target: u32_,
@@ -63648,7 +62930,7 @@ pub struct rq {
     pub next_class: *const sched_class,
     pub next_balance: ::aya_ebpf::cty::c_ulong,
     pub prev_mm: *mut mm_struct,
-    pub _bitfield_3: __BindgenBitfieldUnit<[u8; 8usize]>,
+    pub _bitfield_3: __BindgenBitfieldUnit<[u8; 16usize]>,
     pub clock_task: u64_,
     pub clock_pelt: u64_,
     pub clock: u64_,
@@ -63708,12 +62990,14 @@ pub struct rq {
     pub core_forceidle_seq: ::aya_ebpf::cty::c_uint,
     pub core_forceidle_occupation: ::aya_ebpf::cty::c_uint,
     pub core_forceidle_start: u64_,
+    pub core_pick_in_flight: ::aya_ebpf::cty::c_uint,
     pub scratch_mask: cpumask_var_t,
+    pub _bitfield_5: __BindgenBitfieldUnit<[u8; 24usize]>,
     pub cfsb_csd: call_single_data_t,
     pub cfsb_csd_list: list_head,
     pub nr_iowait: atomic_t,
     pub __bindgen_padding_1: [u8; 4usize],
-    pub _bitfield_5: __BindgenBitfieldUnit<[u8; 40usize]>,
+    pub _bitfield_6: __BindgenBitfieldUnit<[u8; 8usize]>,
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -63736,13 +63020,25 @@ impl rq {
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_3() -> __BindgenBitfieldUnit<[u8; 8usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 8usize]> = Default::default();
+    pub fn new_bitfield_3() -> __BindgenBitfieldUnit<[u8; 16usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 16usize]> = Default::default();
         __bindgen_bitfield_unit
     }
     #[inline]
     #[allow(unnecessary_transmutes)]
     pub fn new_bitfield_4() -> __BindgenBitfieldUnit<[u8; 8usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 8usize]> = Default::default();
+        __bindgen_bitfield_unit
+    }
+    #[inline]
+    #[allow(unnecessary_transmutes)]
+    pub fn new_bitfield_5() -> __BindgenBitfieldUnit<[u8; 24usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 24usize]> = Default::default();
+        __bindgen_bitfield_unit
+    }
+    #[inline]
+    #[allow(unnecessary_transmutes)]
+    pub fn new_bitfield_6() -> __BindgenBitfieldUnit<[u8; 8usize]> {
         let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 8usize]> = Default::default();
         __bindgen_bitfield_unit
     }
@@ -64074,11 +63370,7 @@ pub struct sched_class {
         unsafe extern "C" fn(arg1: *mut rq, arg2: *mut task_struct, arg3: ::aya_ebpf::cty::c_int),
     >,
     pub balance: ::core::option::Option<
-        unsafe extern "C" fn(
-            arg1: *mut rq,
-            arg2: *mut task_struct,
-            arg3: *mut rq_flags,
-        ) -> ::aya_ebpf::cty::c_int,
+        unsafe extern "C" fn(arg1: *mut rq, arg2: *mut rq_flags) -> ::aya_ebpf::cty::c_int,
     >,
     pub pick_task: ::core::option::Option<
         unsafe extern "C" fn(arg1: *mut rq, arg2: *mut rq_flags) -> *mut task_struct,
@@ -64300,6 +63592,7 @@ pub struct sched_ext_entity {
     pub holding_cpu: s32,
     pub selected_cpu: s32,
     pub kf_mask: u32_,
+    pub ops_qseq: u32_,
     pub kf_tasks: [*mut task_struct; 2usize],
     pub ops_state: atomic_long_t,
     pub runnable_node: list_head,
@@ -69343,7 +68636,7 @@ pub struct task_struct {
     pub uclamp_req: [uclamp_se; 2usize],
     pub uclamp: [uclamp_se; 2usize],
     pub __bindgen_padding_0: [u8; 4usize],
-    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 24usize]>,
+    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 16usize]>,
     pub stats: sched_statistics,
     pub preempt_notifiers: hlist_head,
     pub btrace_seq: ::aya_ebpf::cty::c_uint,
@@ -69566,8 +68859,8 @@ pub struct task_struct {
 impl task_struct {
     #[inline]
     #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_1() -> __BindgenBitfieldUnit<[u8; 24usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 24usize]> = Default::default();
+    pub fn new_bitfield_1() -> __BindgenBitfieldUnit<[u8; 16usize]> {
+        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 16usize]> = Default::default();
         __bindgen_bitfield_unit
     }
     #[inline]
@@ -70623,6 +69916,7 @@ pub struct tc_action {
     pub user_cookie: *mut tc_cookie,
     pub goto_chain: *mut tcf_chain,
     pub tcfa_flags: u32_,
+    pub tcfa_rcu: callback_head,
     pub hw_stats: u8_,
     pub used_hw_stats: u8_,
     pub used_hw_stats_valid: bool_,
@@ -73183,6 +72477,7 @@ pub struct tcp_ao_info {
     pub snd_sne: u32_,
     pub rcv_sne: u32_,
     pub refcnt: refcount_t,
+    pub rcu: callback_head,
 }
 impl tcp_ao_info {
     #[inline]
@@ -73953,6 +73248,8 @@ pub struct trace_array {
     pub cond_snapshot: *mut cond_snapshot,
     pub last_func_repeats: *mut trace_func_repeats,
     pub ring_buffer_expanded: bool_,
+    pub free_on_close: bool_,
+    pub autoremove_work: work_struct,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -73978,7 +73275,6 @@ pub struct trace_array_cpu {
 #[derive(Copy, Clone)]
 pub struct trace_buffer {
     pub flags: ::aya_ebpf::cty::c_uint,
-    pub cpus: ::aya_ebpf::cty::c_int,
     pub record_disabled: atomic_t,
     pub resizing: atomic_t,
     pub cpumask: cpumask_var_t,
@@ -73993,7 +73289,6 @@ pub struct trace_buffer {
     pub range_addr_end: ::aya_ebpf::cty::c_ulong,
     pub flush_nb: notifier_block,
     pub meta: *mut ring_buffer_meta,
-    pub subbuf_size: ::aya_ebpf::cty::c_uint,
     pub subbuf_order: ::aya_ebpf::cty::c_uint,
     pub max_data_size: ::aya_ebpf::cty::c_uint,
 }
@@ -74196,6 +73491,7 @@ pub struct trace_option_dentry {
 pub struct trace_options {
     pub tracer: *mut tracer,
     pub topts: *mut trace_option_dentry,
+    pub nr_topts: ::aya_ebpf::cty::c_int,
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -74681,6 +73977,7 @@ pub struct tty_struct {
     pub fasync: *mut fasync_struct,
     pub write_wait: wait_queue_head_t,
     pub read_wait: wait_queue_head_t,
+    pub break_wait: wait_queue_head_t,
     pub hangup_work: work_struct,
     pub disc_data: *mut ::aya_ebpf::cty::c_void,
     pub driver_data: *mut ::aya_ebpf::cty::c_void,
@@ -75737,7 +75034,7 @@ pub struct wireless_dev {
     pub connect_keys: *mut cfg80211_cached_keys,
     pub conn_bss_type: ieee80211_bss_type::Type,
     pub conn_owner_nlportid: u32_,
-    pub disconnect_wk: work_struct,
+    pub disconnect_wk: wiphy_work,
     pub disconnect_bssid: [u8_; 6usize],
     pub event_list: list_head,
     pub event_lock: spinlock_t,
@@ -75752,7 +75049,7 @@ pub struct wireless_dev {
     pub cqm_config: *mut cfg80211_cqm_config,
     pub pmsr_list: list_head,
     pub pmsr_lock: spinlock_t,
-    pub pmsr_free_wk: work_struct,
+    pub pmsr_free_wk: wiphy_work,
     pub unprot_beacon_reported: ::aya_ebpf::cty::c_ulong,
     pub u: wireless_dev__bindgen_ty_2,
     pub links: [wireless_dev__bindgen_ty_3; 15usize],
@@ -75827,6 +75124,9 @@ pub struct wireless_dev__bindgen_ty_2__bindgen_ty_5 {
 #[derive(Debug, Copy, Clone)]
 pub struct wireless_dev__bindgen_ty_2__bindgen_ty_6 {
     pub cluster_id: [u8_; 6usize],
+    pub n_channels: u8_,
+    pub chandefs: *mut cfg80211_chan_def,
+    pub sched_update_pending: bool_,
 }
 #[repr(C)]
 #[derive(Copy, Clone)]
@@ -77305,6 +76605,9 @@ pub struct xsk_buff_pool {
     pub chunk_size: u32_,
     pub chunk_shift: u32_,
     pub frame_len: u32_,
+    pub tx_descs_nentries: u32_,
+    pub reclaim_descs: u32_,
+    pub tx_zc_pending_descs: u32_,
     pub xdp_zc_max_segs: u32_,
     pub tx_metadata_len: u8_,
     pub cached_need_wakeup: u8_,
@@ -77314,15 +76617,6 @@ pub struct xsk_buff_pool {
     pub addrs: *mut ::aya_ebpf::cty::c_void,
     pub cq_prod_lock: spinlock_t,
     pub free_heads: __IncompleteArrayField<*mut xdp_buff_xsk>,
-    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 16usize]>,
-}
-impl xsk_buff_pool {
-    #[inline]
-    #[allow(unnecessary_transmutes)]
-    pub fn new_bitfield_1() -> __BindgenBitfieldUnit<[u8; 16usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 16usize]> = Default::default();
-        __bindgen_bitfield_unit
-    }
 }
 #[repr(C)]
 #[derive(Copy, Clone)]

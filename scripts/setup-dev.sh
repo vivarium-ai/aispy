@@ -20,7 +20,7 @@ $SUDO apt-get install -y --no-install-recommends \
   libelf-dev \
   zlib1g-dev \
   pkg-config \
-  linux-tools-common \
+  bpftool \
   podman \
   ripgrep \
   jq \
