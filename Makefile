@@ -24,6 +24,9 @@ setup-dev: ## Setup developer image
 setup-ebpf: ## Setup ebpf component
 	$(SCRIPTS_DIR)/setup-ebpf.sh
 
+format: ## Format Rust source code
+	$(SCRIPTS_DIR)/format-all.sh
+
 verify-workspace: ## Verify the workspace
 	$(SCRIPTS_DIR)/verify-workspace.sh
 

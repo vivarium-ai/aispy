@@ -12,8 +12,7 @@ cargo +nightly metadata \
   --format-version 1 > /dev/null
 
 # Check formatting
-cargo fmt --all --check
-cargo fmt --manifest-path ebpf/Cargo.toml --check
+"$SCRIPT_DIR/format-all.sh" --check
 
 # Check workspace targets
 cargo check --workspace --all-targets --all-features

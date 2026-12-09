@@ -16,11 +16,6 @@ static EMISSION_COUNTERS: PerCpuArray<u64> =
 #[inline(always)]
 fn increment_counter(index: u32) {
     if let Some(counter) = EMISSION_COUNTERS.get_ptr_mut(index) {
-        // SAFETY:
-        //
-        // The pointer refers to the current CPU's counter in the
-        // per-CPU array. It is checked for null by get_ptr_mut()
-        // and is not retained beyond this invocation.
         unsafe {
             *counter = (*counter).wrapping_add(1);
         }
