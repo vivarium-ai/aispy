@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 
+SUDO=${SUDO:-}
+
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 REPO_ROOT=$(CDPATH='' cd -- "$SCRIPT_DIR/.." && pwd)
 cd "$REPO_ROOT"
@@ -29,4 +31,4 @@ TEST_BIN=$(
     tail -1
 )
 
-sudo "$TEST_BIN" --ignored --nocapture
+$SUDO "$TEST_BIN" --ignored --nocapture
